@@ -36,6 +36,15 @@ html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMPageHeader { box
 	html[data-ui5-glass-theme] :is(.sapMPageHeader, .sapMPageFooter, .sapMPanel, .sapMGT, .sapFCard) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
+/* the font: Horizon's compiled CSS writes "72" as a fixed value (not var(--sapFontFamily)) on the
+   body, where most text inherits it, and on a few elements; the compiled theme compiles Lato into them */
+html[data-ui5-glass-theme] :is(.sapUiBody, .sapUiArea, .sapUiCorePlaintext, .sapUiCoreDefaultFont, .sapMMenu, .sapMMenu .sapMMenuList) {
+	font-family: var(--sapFontFamily);
+}
+html[data-ui5-glass-theme] :is(.sapMH1Style, .sapMH2Style, .sapMH3Style, .sapMH4Style, .sapMH5Style, .sapMH6Style) {
+	font-family: var(--sapFontHeaderFamily);
+}
+
 /* segmented buttons: the focus frame follows the pill, not Horizon's fixed .375rem corners */
 html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMSegBBtnFocusable .sapMSegBBtnInner::after {
 	border-radius: var(--sapButton_Segment_BorderCornerRadius) !important;   /* Horizon's focus rules carry up to eight classes */

@@ -96,6 +96,24 @@ test("the switch goes through Theming.setTheme: to sap_horizon, the glass gone; 
 	await expect.poll(async () => (await state(page)).theme).toBe("abnamo_glass");
 });
 
+test("the CSS layer on SAP Horizon (blue) has the compiled theme's font: Lato, also where Horizon writes \"72\" as a fixed value", async ({ page }) => {
+	const fonts = () => page.evaluate(() => ["body", ".sapMLabel", ".sapMSLITitle", ".sapMTitle", ".sapMBtnContent"]
+		.map((s) => getComputedStyle(document.querySelector(s)).fontFamily.split(",")[0].replace(/["']/g, "")));
+	await open(page);
+	const compiled = await fonts();
+	await open(page, "?glass=off");   // sap_horizon, and the CSS layer on top
+	await page.evaluate(async () => {
+		for (const href of ["../fonts/fonts.css", "../ui5-glass-theme.css", "../openui5.css"]) {
+			const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href });
+			document.head.append(link);
+			await new Promise((r) => { link.onload = r; });
+		}
+		document.documentElement.setAttribute("data-ui5-glass-theme", "blue");
+	});
+	expect(await fonts()).toEqual(compiled);
+	expect(compiled[0]).toBe("Lato");
+});
+
 test.describe("dark", () => {
 	test.use({ colorScheme: "dark" });
 	test("abnamo_glass_dark", async ({ page }) => {

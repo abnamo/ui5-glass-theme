@@ -140,6 +140,10 @@ html[data-ui5-glass-theme] {
 	--sapFontSemiboldFamily: var(--glass-font-bold);
 	--sapFontSemiboldDuplexFamily: var(--glass-font-bold);
 	--sapFontBlackFamily: var(--glass-font-bold);
+	/* parameters Horizon derives from the font parameters when it compiles, so they keep "72" here */
+	--sapButton_FontFamily: var(--glass-font-bold);
+	--sapButton_Emphasized_FontFamily: var(--glass-font-bold);
+	--sapObjectHeader_Title_FontFamily: var(--glass-font-bold);
 }
 html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) {
 	--sapBrandColor: var(--glass-accent);
