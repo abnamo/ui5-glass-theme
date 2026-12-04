@@ -1,0 +1,57 @@
+{
+  "name": "ui5-glass-theme",
+  "version": "0.1.0",
+  "description": "A glass theme for SAPUI5/OpenUI5 apps and UI5 Web Components: frosted surfaces over a soft coloured ground, on top of SAP Horizon. CSS only, switchable at runtime.",
+  "homepage": "https://github.com/bkrrrr/ui5-glass-theme#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bkrrrr/ui5-glass-theme.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bkrrrr/ui5-glass-theme/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Benedikt Kromer, ArchSoft (https://archsoft.de)",
+  "type": "module",
+  "style": "./ui5-glass-theme.css",
+  "exports": {
+    ".": "./ui5-glass-theme.css",
+    "./ui5-glass-theme.css": "./ui5-glass-theme.css",
+    "./openui5.css": "./openui5.css",
+    "./boot.js": "./boot.js",
+    "./fonts/*": "./fonts/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "ui5-glass-theme.css",
+    "openui5.css",
+    "boot.js",
+    "fonts/",
+    "NOTICE"
+  ],
+  "scripts": {
+    "fonts": "node scripts/fonts.js",
+    "test": "playwright test",
+    "demo": "node test/serve.js"
+  },
+  "keywords": [
+    "ui5",
+    "openui5",
+    "sapui5",
+    "ui5-webcomponents",
+    "fiori",
+    "theme",
+    "horizon",
+    "glass",
+    "frosted-glass",
+    "glassmorphism",
+    "css"
+  ],
+  "devDependencies": {
+    "@fontsource/lato": "5.3.0",
+    "@playwright/test": "1.65.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

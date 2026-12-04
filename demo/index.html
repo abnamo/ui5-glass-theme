@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-ui5-glass-theme="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui5-glass-theme: demo</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../ui5-glass-theme.css">
+<link rel="stylesheet" href="../openui5.css">
+<!-- before UI5: the theme for the system settings, and ?glass=teal|blue|off from the address -->
+<script>
+	(function () {
+		var glass = new URLSearchParams(location.search).get("glass");
+		if (glass === "off") document.documentElement.removeAttribute("data-ui5-glass-theme");
+		else if (glass) document.documentElement.setAttribute("data-ui5-glass-theme", glass);
+	}());
+</script>
+<script src="../boot.js"></script>
+<!-- OpenUI5 from SAP's CDN; the theme comes from boot.js (no data-sap-ui-theme here) -->
+<script id="sap-ui-bootstrap" src="https://sdk.openui5.org/1.154.0/resources/sap-ui-core.js"
+	data-sap-ui-libs="sap.m,sap.f"
+	data-sap-ui-compat-version="edge"
+	data-sap-ui-async="true"
+	data-sap-ui-on-init="module:demo/main"
+	data-sap-ui-resource-roots='{"demo": "./"}'></script>
+<style>html, body { height: 100%; margin: 0; }</style>
+</head>
+<body class="sapUiBody" id="content"></body>
+</html>

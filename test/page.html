@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ui5-glass-theme test page</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ui5-glass-theme.css">
+<link rel="stylesheet" href="/openui5.css">
+<!-- stands in for Horizon's own parameters and its scrollbar rule (UI5 Web Components' wording) -->
+<style>
+	:root { --sapBrandColor: #0070f2; --sapBackgroundColor: #f5f6f7; --sapScrollBar_FaceColor: #7b91a8; --sapScrollBar_TrackColor: #fff; --sapPageHeader_Background: #fff; }
+	html:not(.ui5-content-native-scrollbars) { scrollbar-color: var(--sapScrollBar_FaceColor) var(--sapScrollBar_TrackColor); }
+	body { background: var(--sapBackgroundColor); }
+</style>
+<script src="/boot.js"></script>
+</head>
+<body>
+<div class="ui5-glass" id="card">glass</div>
+<div class="sapMPageHeader" id="header">header</div>
+</body>
+</html>
