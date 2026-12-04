@@ -1,0 +1,6 @@
+{
+  "sEntity": "Theme",
+  "sId": "abnamo_glass_dark",
+  "oExtends": "sap_horizon_dark",
+  "sVendor": "Abnamo"
+}

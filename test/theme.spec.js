@@ -75,3 +75,36 @@ test("Lato is there, regular and bold", async ({ page }) => {
 	await page.evaluate(() => document.fonts.load("16px Lato").then(() => document.fonts.load("16px Lato-Bold")));
 	expect(await page.evaluate(() => [document.fonts.check("16px Lato"), document.fonts.check("16px Lato-Bold")])).toEqual([true, true]);
 });
+
+test.describe("boot.js with the compiled themes (data-ui5-glass-theme-root)", () => {
+	const config = (page) => page.evaluate(() => ({ theme: window["sap-ui-config"].theme, roots: window["sap-ui-config"].themeRoots, api: window.ui5GlassTheme.theme }));
+	test("teal: UI5 starts with abnamo_glass, from the theme root", async ({ page }) => {
+		await page.goto("/test/page-compiled.html");
+		const c = await config(page);
+		expect(c.theme).toBe("abnamo_glass");
+		expect(c.roots).toEqual({ abnamo_glass: "/themes/UI5/", abnamo_glass_dark: "/themes/UI5/" });
+	});
+	test("blue and off: Horizon, which the CSS layer recolours", async ({ page }) => {
+		await page.goto("/test/page-compiled.html");
+		await page.evaluate(() => window.ui5GlassTheme.set("blue"));
+		expect((await config(page)).api).toBe("sap_horizon");
+		await page.evaluate(() => window.ui5GlassTheme.set("teal"));
+		expect((await config(page)).api).toBe("abnamo_glass");
+		await page.evaluate(() => window.ui5GlassTheme.set(null));
+		expect((await config(page)).api).toBe("sap_horizon");
+	});
+	test.describe("dark", () => {
+		test.use({ colorScheme: "dark" });
+		test("abnamo_glass_dark", async ({ page }) => {
+			await page.goto("/test/page-compiled.html");
+			expect((await config(page)).theme).toBe("abnamo_glass_dark");
+		});
+	});
+	test.describe("high contrast", () => {
+		test.use({ contrast: "more" });
+		test("SAP's own high-contrast theme", async ({ page }) => {
+			await page.goto("/test/page-compiled.html");
+			expect((await config(page)).theme).toBe("sap_horizon_hcw");
+		});
+	});
+});

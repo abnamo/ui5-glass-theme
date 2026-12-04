@@ -1,0 +1,198 @@
+// Writes what comes from scripts/tokens.js (run `npm run generate` after changing it; the output is
+// committed):
+// - ui5-glass-theme.css: the --glass-… tokens, between the "generated" markers;
+// - theme/src/: the UI5 theme library, the way SAP's Theme Designer and UI5 Tooling build custom
+//   themes: per library a library.source.less that imports Horizon's and sets the parameters of
+//   SAP's Theming Base Content again (LESS takes the last definition, so everything Horizon derives
+//   from them follows), a .theming file per theme, and Lato as the theme's font.
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { font, presets, tokens, ui5Themes } from "./tokens.js";
+
+const root = join(import.meta.dirname, "..");
+
+// ---------- the CSS layer's tokens ----------
+const name = (key) => `--glass-${key.replace(/([A-Z])/g, "-$1").replace(/(\d)/, "-$1").toLowerCase()}`;
+const block = (selector, values, indent = "") =>
+	`${indent}${selector} {\n${Object.entries(values).map(([k, v]) => `${indent}\t${name(k)}: ${v};`).join("\n")}\n${indent}}`;
+const css = [
+	"/* generated from scripts/tokens.js (npm run generate) */",
+	"/* light: blue, the default, and teal */",
+	block("html[data-ui5-glass-theme]", presets.blue.light),
+	block('html[data-ui5-glass-theme="teal"]', presets.teal.light),
+	"/* dark: the system setting without boot.js, else the mode */",
+	"@media (prefers-color-scheme: dark) {",
+	block("html[data-ui5-glass-theme]:not([data-ui5-glass-mode])", presets.blue.dark, "\t"),
+	block('html[data-ui5-glass-theme="teal"]:not([data-ui5-glass-mode])', presets.teal.dark, "\t"),
+	"}",
+	block('html[data-ui5-glass-theme][data-ui5-glass-mode="dark"]', presets.blue.dark),
+	block('html[data-ui5-glass-theme="teal"][data-ui5-glass-mode="dark"]', presets.teal.dark),
+	"/* end of generated */"
+].join("\n");
+const cssFile = join(root, "ui5-glass-theme.css");
+const current = await readFile(cssFile, "utf8");
+const from = current.indexOf("/* generated from scripts/tokens.js");
+const to = current.indexOf("/* end of generated */") + "/* end of generated */".length;
+if (from < 0 || to < from) throw new Error("ui5-glass-theme.css: the generated markers are missing");
+await writeFile(cssFile, current.slice(0, from) + css + current.slice(to));
+
+// ---------- the UI5 theme library ----------
+// The libraries with a theme: OpenUI5's that Horizon themes (not the deprecated or design-time ones)
+export const libraries = ["sap.ui.core", "sap.m", "sap.f", "sap.tnt", "sap.ui.layout", "sap.ui.unified", "sap.ui.table",
+	"sap.uxap", "sap.ui.codeeditor", "sap.ui.integration", "sap.ui.mdc"];
+const header = `/*!
+ * @abnamo/ui5-glass-theme | Apache-2.0 | https://github.com/abnamo/ui5-glass-theme
+ * Built on SAP Horizon (OpenUI5, (c) SAP SE or an SAP affiliate company, Apache-2.0).
+ * Generated from scripts/tokens.js (npm run generate).
+ */`;
+
+/** The parameters of SAP's Theming Base Content that the theme sets, from a token set. */
+function parameters(t, mode) {
+	return {
+		// quick theming: what the Theme Designer's first page sets; Horizon derives the rest from these
+		sapBrandColor: t.accent,
+		sapHighlightColor: t.accentText,
+		sapSelectedColor: t.accent,
+		sapLinkColor: t.accentText,
+		sapBackgroundColor: t.ground,
+		sapShell_Background: t.ground,
+		sapFontFamily: font,
+		sapFontHeaderFamily: font,
+		sapFontLightFamily: font,
+		sapFontBoldFamily: `"Lato-Bold", ${font}`,
+		sapFontSemiboldFamily: `"Lato-Bold", ${font}`,
+		sapFontSemiboldDuplexFamily: `"Lato-Bold", ${font}`,
+		sapFontBlackFamily: `"Lato-Bold", ${font}`,
+		// the accent on buttons, links, tabs, selections, fields
+		sapContent_FocusColor: t.accent,
+		sapButton_Emphasized_Background: t.accent,
+		sapButton_Emphasized_BorderColor: t.accent,
+		sapButton_Emphasized_TextColor: t.onAccent,
+		sapButton_Emphasized_Hover_Background: t.accentHover,
+		sapButton_Emphasized_Hover_BorderColor: t.accentHover,
+		sapButton_Emphasized_Hover_TextColor: t.onAccent,
+		sapButton_Emphasized_Active_Background: t.accentActive,
+		sapButton_Emphasized_Active_BorderColor: t.accentActive,
+		sapButton_Emphasized_Active_TextColor: t.onAccent,
+		sapButton_TextColor: t.accentText,
+		sapButton_IconColor: t.accentText,
+		sapButton_Hover_TextColor: t.accentText,
+		sapButton_Active_TextColor: t.accentText,
+		sapButton_Active_BorderColor: t.accent,
+		sapButton_Lite_TextColor: t.accentText,
+		sapButton_Lite_Hover_TextColor: t.accentText,
+		sapButton_Lite_Active_BorderColor: t.accent,
+		sapButton_Neutral_TextColor: t.accentText,
+		sapButton_Neutral_Hover_TextColor: t.accentText,
+		sapButton_Neutral_Active_TextColor: t.accentText,
+		sapButton_Neutral_Active_BorderColor: t.accent,
+		sapButton_Selected_TextColor: t.accentText,
+		sapButton_Selected_BorderColor: t.accent,
+		sapButton_Selected_Hover_BorderColor: t.accent,
+		sapButton_Handle_Selected_TextColor: t.accentText,
+		sapButton_Track_Selected_Background: t.accent,
+		sapButton_Track_Selected_BorderColor: t.accent,
+		sapContent_Selected_TextColor: t.accentText,
+		sapContent_Selected_ForegroundColor: t.accentText,
+		sapContent_Selected_MeasureIndicatorColor: t.accent,
+		sapContent_BusyColor: t.accent,
+		sapContent_DragAndDropActiveColor: t.accent,
+		sapLink_Hover_Color: t.accentText,
+		sapLink_Active_Color: t.accentText,
+		sapLink_Visited_Color: t.accentText,
+		sapTab_ForegroundColor: t.accentText,
+		sapTab_IconColor: t.accentText,
+		sapTab_Selected_TextColor: t.accentText,
+		sapTab_Selected_Background: t.accent,
+		sapField_Hover_BorderColor: t.accent,
+		sapField_Active_BorderColor: t.accent,
+		sapList_SelectionBorderColor: t.accent,
+		sapSlider_Selected_Background: t.accent,
+		sapSlider_Selected_BorderColor: t.accent,
+		sapSlider_Active_HandleBorderColor: t.accent,
+		sapShell_Navigation_SelectedColor: t.accent,
+		sapShell_Navigation_Selected_TextColor: t.accentText,
+		sapShell_Navigation_Active_TextColor: t.accentText,
+		sapScrollBar_SymbolColor: t.accentText,
+		sapShell_Active_TextColor: t.accentText,
+		sapShell_Selected_TextColor: t.accentText,
+		sapShell_HeroBanner_Background: t.accent,
+		// tints of the accent where Horizon has fixed light blues (LESS mix(), as Horizon derives its own)
+		...(() => {
+			const tint = (weight) => mode === "dark" ? `mix(${t.accent}, ${t.ground}, ${weight + 12}%)` : `mix(${t.accent}, #fff, ${weight}%)`;
+			return {
+				sapButton_Neutral_Background: tint(10),
+				sapButton_Neutral_Hover_Background: tint(17),
+				sapButton_Neutral_BorderColor: tint(30),
+				sapButton_Neutral_Hover_BorderColor: tint(30),
+				sapList_SelectionBackgroundColor: tint(8)   // its hover Horizon derives
+			};
+		})(),
+		// shapes: pill buttons, rounder fields and cards
+		sapButton_BorderCornerRadius: "999px",
+		sapField_BorderCornerRadius: ".75rem",
+		sapElement_BorderCornerRadius: ".75rem",
+		sapTile_BorderCornerRadius: "1.25rem",
+		sapPopover_BorderCornerRadius: "1.25rem",
+		// surfaces: page headers, panels and tiles a little translucent over the ground; dialogs,
+		// popovers and fields stay opaque
+		sapPageHeader_Background: t.surfaceStrong,
+		sapPageFooter_Background: t.surfaceStrong,
+		sapObjectHeader_Background: t.surfaceStrong,
+		sapGroup_ContentBackground: t.surface,
+		sapTile_Background: t.surface,
+		sapToolbar_Background: "transparent",
+		sapList_Background: "transparent",
+		sapList_HeaderBackground: "transparent",
+		sapGroup_TitleBackground: "transparent",
+		// Horizon picks these text colours with contrast(<background>): over a transparent or
+		// translucent background that would be the light text, so name the colours Horizon uses on
+		// its own opaque backgrounds
+		sapGroup_TitleTextColor: "@sapTitleColor",
+		sapList_HeaderTextColor: "@sapTitleColor",
+		sapList_TextColor: "@sapTextColor",
+		sapPageHeader_TextColor: "@sapTextColor",
+		sapPageFooter_TextColor: "@sapTextColor",
+		sapObjectHeader_Title_TextColor: "@sapTitleColor",
+		sapObjectHeader_Subtitle_TextColor: "@sapContent_LabelColor",
+		sapTile_TitleTextColor: "@sapTitleColor",
+		sapTile_TextColor: "@sapContent_LabelColor",
+		// scrollbars: a soft thumb on no track
+		sapScrollBar_FaceColor: t.scrollbar,
+		sapScrollBar_TrackColor: "transparent",
+		sapScrollBar_BorderColor: "transparent"
+	};
+}
+
+const up = (library) => "../".repeat(library.split(".").length + 2); // from <lib>/themes/<theme>/ to the resources root
+const fontsCss = await readFile(join(root, "fonts/fonts.css"), "utf8");
+const src = join(root, "theme/src");
+await rm(src, { recursive: true, force: true });
+for (const theme of ui5Themes) {
+	const t = tokens(theme.preset, theme.mode);
+	for (const library of libraries) {
+		const dir = join(src, ...library.split("."), "themes", theme.id);
+		await mkdir(dir, { recursive: true });
+		const params = `${up(library)}sap/ui/core/themes/${theme.id}/parameters.less`;
+		await writeFile(join(dir, "library.source.less"), `${header}
+
+@import "../${theme.extends}/library.source.less";
+@import "${library === "sap.ui.core" ? "parameters.less" : params}";
+${library === "sap.ui.core" ? '@import "fonts.less";\n' : ""}`);
+	}
+	const core = join(src, "sap/ui/core/themes", theme.id);
+	await writeFile(join(core, ".theming"), `${JSON.stringify({ sEntity: "Theme", sId: theme.id, oExtends: theme.extends, sVendor: "Abnamo" }, null, 2)}\n`);
+	await writeFile(join(core, "parameters.less"), `${header}
+
+// The ${theme.preset} preset, ${theme.mode}: parameters of SAP's Theming Base Content
+${Object.entries(parameters(t, theme.mode)).map(([k, v]) => `@${k}: ${v};`).join("\n")}
+`);
+	// Lato, as Horizon has its 72 font: in the core theme, the files next to the first theme's CSS
+	const fontDir = ui5Themes[0].id === theme.id ? "fonts/" : `../${ui5Themes[0].id}/fonts/`;
+	await writeFile(join(core, "fonts.less"), `${header}
+
+// Lato by Łukasz Dziedzic, SIL Open Font License 1.1 (fonts/OFL.txt)
+${fontsCss.replace(/^\/\*[^]*?\*\/\n/, "").replaceAll("url(./", `url(${fontDir}`)}`);
+	if (fontDir === "fonts/") await cp(join(root, "fonts"), join(core, "fonts"), { recursive: true, filter: (f) => !f.endsWith("fonts.css") });
+}
+console.log(`generated: ui5-glass-theme.css tokens; theme/src/ (${ui5Themes.map((t) => t.id).join(", ")} for ${libraries.length} libraries)`);

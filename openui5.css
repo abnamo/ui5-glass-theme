@@ -1,4 +1,4 @@
-/*! ui5-glass-theme | Apache-2.0 | https://github.com/bkrrrr/ui5-glass-theme */
+/*! ui5-glass-theme | Apache-2.0 | https://github.com/abnamo/ui5-glass-theme */
 /* For OpenUI5/SAPUI5 apps (sap.m and friends), on top of ui5-glass-theme.css: the app's surfaces
  * become glass over the ground. Load it after OpenUI5's theme, or anywhere: it only sets Horizon
  * parameters (and a blur on the few large surfaces), scoped to html[data-ui5-glass-theme].

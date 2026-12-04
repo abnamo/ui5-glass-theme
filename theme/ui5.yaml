@@ -1,0 +1,30 @@
+# The UI5 theme library: abnamo_glass and abnamo_glass_dark on top of SAP Horizon, built by UI5
+# Tooling like any theme library (npm run build:themes). The sources in src/ are generated from
+# scripts/tokens.js (npm run generate).
+specVersion: "4.0"
+type: theme-library
+metadata:
+  name: themelib_abnamo_glass
+  copyright: |-
+    @abnamo/ui5-glass-theme | Apache-2.0 | https://github.com/abnamo/ui5-glass-theme
+    Built on SAP Horizon (OpenUI5, (c) SAP SE or an SAP affiliate company, Apache-2.0).
+resources:
+  configuration:
+    paths:
+      src: theme/src
+framework:
+  name: OpenUI5
+  version: "1.154.0"
+  libraries:
+    - name: sap.ui.core
+    - name: sap.m
+    - name: sap.f
+    - name: sap.tnt
+    - name: sap.ui.layout
+    - name: sap.ui.unified
+    - name: sap.ui.table
+    - name: sap.uxap
+    - name: sap.ui.codeeditor
+    - name: sap.ui.integration
+    - name: sap.ui.mdc
+    - name: themelib_sap_horizon

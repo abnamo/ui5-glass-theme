@@ -1,10 +1,16 @@
-ui5-glass-theme
+@abnamo/ui5-glass-theme
 Copyright 2026 Benedikt Kromer, ArchSoft (https://archsoft.de)
 
 Licensed under the Apache License, Version 2.0 (LICENSE).
 
-fonts/: Lato by Łukasz Dziedzic, SIL Open Font License 1.1 (fonts/OFL.txt), files from
-@fontsource/lato, unchanged.
+fonts/ and the Lato files in themes/UI5/sap/ui/core/themes/abnamo_glass/fonts/: Lato by Łukasz
+Dziedzic, SIL Open Font License 1.1 (fonts/OFL.txt), files from @fontsource/lato, unchanged.
+
+themes/UI5/ (built by `npm run build:themes`, in the npm package): the compiled themes contain CSS
+of the SAP Horizon theme and its fonts (72, SAP icons, unchanged) from OpenUI5
+(https://github.com/UI5/openui5), Copyright SAP SE or an SAP affiliate company and OpenUI5
+contributors, licensed under the Apache License, Version 2.0. theme/src/ builds on it and sets
+Horizon's theme parameters.
 
 SAP, SAPUI5, SAP Fiori and other SAP products and services mentioned are trademarks or registered
 trademarks of SAP SE in Germany and other countries. OpenUI5 and UI5 Web Components are open source

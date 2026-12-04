@@ -24,6 +24,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
+      # the compiled UI5 themes (UI5 Tooling, OpenUI5 from npm); the tests load them with OpenUI5
+      - run: npm run build:themes
       - run: npm test
       # the package holds what it should, and nothing else
       - run: npm pack --dry-run
@@ -65,6 +67,9 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "$package_name@$current_version is not published; publishing."
           fi
+      # prepack builds the compiled themes with UI5 Tooling (a devDependency)
+      - run: npm ci
+        if: steps.version.outputs.changed == 'true'
       # trusted publishing (id-token); for the very first version, before npm knows the package,
       # an NPM_TOKEN secret stands in
       - run: npm publish --access public
