@@ -87,8 +87,6 @@ function parameters(t, mode) {
 		sapButton_Neutral_Active_TextColor: t.accentText,
 		sapButton_Neutral_Active_BorderColor: t.accent,
 		sapButton_Selected_TextColor: t.accentText,
-		sapButton_Selected_BorderColor: t.accent,
-		sapButton_Selected_Hover_BorderColor: t.accent,
 		sapButton_Handle_Selected_TextColor: t.accentText,
 		sapButton_Track_Selected_Background: t.accent,
 		sapButton_Track_Selected_BorderColor: t.accent,
@@ -125,6 +123,12 @@ function parameters(t, mode) {
 				sapButton_Neutral_Hover_Background: tint(17),
 				sapButton_Neutral_BorderColor: tint(30),
 				sapButton_Neutral_Hover_BorderColor: tint(30),
+				// selected (segmented and toggle buttons): a soft tint without an outline of its own, where
+				// Horizon has lighten(…, 54) / darken(…, 52) of the brand colour (loud mint, near black in teal)
+				sapButton_Selected_Background: tint(17),
+				sapButton_Selected_BorderColor: tint(17),
+				sapButton_Selected_Hover_Background: tint(24),
+				sapButton_Selected_Hover_BorderColor: tint(24),
 				sapList_SelectionBackgroundColor: tint(8)   // its hover Horizon derives
 			};
 		})(),
