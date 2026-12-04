@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ui5-glass-theme: demo</title>
 <!-- A plain UI5 app with the compiled theme, as a launchpad would have it: no extra stylesheet, no
-	library script. The app itself only picks light or dark from the system, and ?glass=off starts
-	in SAP Horizon. -->
+	library script. The app itself only picks light or dark from the system; ?glass=blue starts in
+	blue, ?glass=off in SAP Horizon. -->
 <script>
 	(function () {
 		var dark = matchMedia("(prefers-color-scheme: dark)").matches;
-		var off = new URLSearchParams(location.search).get("glass") === "off";
-		window["sap-ui-config"] = { theme: (off ? "sap_horizon" : "abnamo_glass") + (dark ? "_dark" : "") };
+		var glass = new URLSearchParams(location.search).get("glass");
+		var theme = { off: "sap_horizon", blue: "abnamo_glass_blue" }[glass] || "abnamo_glass";
+		window["sap-ui-config"] = { theme: theme + (dark ? "_dark" : "") };
 	}());
 </script>
 <!-- OpenUI5 from SAP's CDN; the theme root: where themes/UI5/ is served -->
 <script id="sap-ui-bootstrap" src="https://sdk.openui5.org/1.154.0/resources/sap-ui-core.js"
 	data-sap-ui-libs="sap.m,sap.f"
-	data-sap-ui-theme-roots='{"abnamo_glass": "../themes/UI5/", "abnamo_glass_dark": "../themes/UI5/"}'
+	data-sap-ui-theme-roots='{"abnamo_glass": "../themes/UI5/", "abnamo_glass_dark": "../themes/UI5/", "abnamo_glass_blue": "../themes/UI5/", "abnamo_glass_blue_dark": "../themes/UI5/"}'
 	data-sap-ui-compat-version="edge"
 	data-sap-ui-async="true"
 	data-sap-ui-on-init="module:demo/main"

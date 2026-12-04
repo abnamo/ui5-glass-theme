@@ -3,8 +3,8 @@
 // - picks the UI5 theme for the system settings (light, dark, high contrast) and the glass, and
 //   hands it to OpenUI5/SAPUI5 (window["sap-ui-config"]) and to UI5 Web Components
 //   (script[data-ui5-config], when it is already in the page):
-//     glass "teal" with the compiled themes (<html data-ui5-glass-theme-root>): abnamo_glass or
-//       abnamo_glass_dark, UI5 themes in their own right;
+//     with the compiled themes (<html data-ui5-glass-theme-root>): "teal" abnamo_glass(_dark),
+//       "blue" abnamo_glass_blue(_dark), UI5 themes in their own right;
 //     otherwise: sap_horizon or sap_horizon_dark, and the CSS layer recolours it;
 //     high contrast: always sap_horizon_hcb or sap_horizon_hcw, as SAP made them;
 // - sets data-ui5-glass-mode ("light", "dark", "hc") on <html>;
@@ -24,7 +24,7 @@
 
 	// the compiled themes: where they are (a theme root; "" = the app's own resources/)
 	var themeRoot = root.getAttribute("data-ui5-glass-theme-root");
-	var COMPILED = { teal: "abnamo_glass" };
+	var COMPILED = { teal: "abnamo_glass", blue: "abnamo_glass_blue" };
 	function ui5Theme(preset) {
 		var compiled = themeRoot !== null && !contrast && COMPILED[preset];
 		return compiled ? compiled + (dark ? "_dark" : "") : horizon;

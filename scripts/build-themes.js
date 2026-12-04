@@ -53,4 +53,4 @@ async function horizonFonts() {
 	}
 }
 
-console.log("✓ themes/UI5/ (abnamo_glass, abnamo_glass_dark)");
+console.log(`✓ themes/UI5/ (${ui5Themes.map((t) => t.id).join(", ")})`);

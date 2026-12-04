@@ -1,15 +1,16 @@
-// The demo: common sap.m controls, and a switch between the glass theme and SAP Horizon, through
-// UI5's own Theming API.
+// The demo: common sap.m controls, and a switch between the glass themes (teal, blue) and SAP
+// Horizon, through UI5's own Theming API.
 sap.ui.define(["sap/ui/core/mvc/XMLView", "sap/ui/core/mvc/Controller", "sap/ui/core/Theming"], async (XMLView, Controller, Theming) => {
 	"use strict";
-	const dark = () => Theming.getTheme().endsWith("_dark");
+	const THEMES = { teal: "abnamo_glass", blue: "abnamo_glass_blue", horizon: "sap_horizon" };
 	const Main = Controller.extend("demo.Main", {
 		onInit() {
-			this.byId("glass").setSelectedKey(Theming.getTheme().startsWith("abnamo_glass") ? "glass" : "horizon");
+			const light = Theming.getTheme().replace(/_dark$/, "");
+			this.byId("glass").setSelectedKey(Object.keys(THEMES).find((key) => THEMES[key] === light));
 		},
 		onGlass(event) {
-			const base = event.getParameter("item").getKey() === "glass" ? "abnamo_glass" : "sap_horizon";
-			Theming.setTheme(base + (dark() ? "_dark" : ""));
+			const dark = Theming.getTheme().endsWith("_dark");
+			Theming.setTheme(THEMES[event.getParameter("item").getKey()] + (dark ? "_dark" : ""));
 		}
 	});
 	const view = await XMLView.create({
@@ -20,12 +21,13 @@ sap.ui.define(["sap/ui/core/mvc/XMLView", "sap/ui/core/mvc/Controller", "sap/ui/
 			<headerContent>
 				<SegmentedButton id="glass" selectionChange="onGlass" contentMode="ContentFit">
 					<items>
-						<SegmentedButtonItem key="glass" text="Glass"/>
+						<SegmentedButtonItem key="teal" text="Teal"/>
+						<SegmentedButtonItem key="blue" text="Blue"/>
 						<SegmentedButtonItem key="horizon" text="SAP Horizon"/>
 					</items>
 				</SegmentedButton>
 			</headerContent>
-			<MessageStrip text="abnamo_glass: a UI5 theme on top of SAP Horizon. The same controls; only the theme differs." showIcon="true" class="sapUiSmallMarginBottom"/>
+			<MessageStrip text="UI5 themes on top of SAP Horizon: the same controls; only the theme differs." showIcon="true" class="sapUiSmallMarginBottom"/>
 			<l:Grid defaultSpan="XL4 L4 M6 S12">
 				<Panel headerText="Travel request" class="sapUiNoContentPadding">
 					<VBox class="sapUiSmallMargin">

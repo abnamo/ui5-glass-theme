@@ -65,7 +65,7 @@ test("the theme alone is the whole look: ground, frost and scrollbars, without a
 
 test("segmented buttons the way Apple draws them: a raised thumb, no outline, a focus halo only from the keyboard", async ({ page }) => {
 	await open(page);
-	await page.getByText("Glass", { exact: true }).click();   // already selected: focus only
+	await page.getByText("Teal", { exact: true }).click();   // already selected: focus only
 	const selected = await page.locator(".sapMSegBBtnSel .sapMSegBBtnInner").first().evaluate((e) => ({
 		bg: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).borderTopColor, shadow: getComputedStyle(e).boxShadow,
 		frame: getComputedStyle(e, "::after").display, focused: e.closest(".sapMSegBBtn") === document.activeElement }));
@@ -92,11 +92,42 @@ test("the switch goes through Theming.setTheme: to sap_horizon, the glass gone; 
 	const plain = await look(page);
 	expect(plain.ground).toBe("none");
 	expect(plain.panel).toBe("none");
-	await page.getByText("Glass", { exact: true }).click();
+	await page.getByText("Teal", { exact: true }).click();
 	await expect.poll(async () => (await state(page)).theme).toBe("abnamo_glass");
 });
 
-test("the CSS layer on SAP Horizon (blue) has the compiled theme's font: Lato, also where Horizon writes \"72\" as a fixed value", async ({ page }) => {
+// everything but colour, of the controls on the demo page
+const shape = (page) => page.evaluate(() => {
+	const colour = /color|background|shadow|fill|stroke|caret|outline|border-(top|right|bottom|left)-color|accent|column-rule|text-decoration/i;
+	const out = {};
+	for (const selector of [".sapUiBody", ".sapMPageHeader", ".sapMPanel", ".sapMLabel", ".sapMInputBaseContentWrapper", ".sapMBtnInner", ".sapMBtnInner.sapMBtnEmphasized",
+		".sapMSLITitle", ".sapMGT", ".sapMSegBBtn:last-child .sapMSegBBtnInner", ".sapMSwitch", ".sapMCb", ".sapMMsgStrip"]) {
+		const element = document.querySelector(selector);
+		if (!element) continue;
+		out[`${selector} (there)`] = "yes";
+		const css = getComputedStyle(element);
+		for (const p of css) if (!colour.test(p) && !p.startsWith("--") && !/transition|animation|cursor/.test(p)) out[`${selector} ${p}`] = css.getPropertyValue(p);
+		out[`${selector} backdrop-filter`] = css.backdropFilter;
+		out[`${selector} box-shadow geometry`] = css.boxShadow.replace(/rgba?\([^)]*\)/g, "");
+	}
+	return out;
+});
+
+test("blue is abnamo_glass_blue: identical to teal but for the colours", async ({ page }) => {
+	await open(page);
+	const teal = await shape(page);
+	await open(page, "?glass=blue");
+	const s = await state(page);
+	expect(s.theme).toBe("abnamo_glass_blue");
+	expect(s.brand).toBe("#0a6ed1");
+	readable(s.text);
+	const blue = await shape(page);
+	expect(Object.keys(teal).filter((k) => k.endsWith("(there)")).length).toBeGreaterThanOrEqual(10);
+	const differences = Object.keys(teal).filter((k) => teal[k] !== blue[k]).map((k) => `${k}: ${teal[k]} | ${blue[k]}`);
+	expect(differences).toEqual([]);
+});
+
+test("the CSS layer on SAP Horizon has the compiled theme's font: Lato, also where Horizon writes \"72\" as a fixed value", async ({ page }) => {
 	const fonts = () => page.evaluate(() => ["body", ".sapMLabel", ".sapMSLITitle", ".sapMTitle", ".sapMBtnContent"]
 		.map((s) => getComputedStyle(document.querySelector(s)).fontFamily.split(",")[0].replace(/["']/g, "")));
 	await open(page);
@@ -108,7 +139,7 @@ test("the CSS layer on SAP Horizon (blue) has the compiled theme's font: Lato, a
 			document.head.append(link);
 			await new Promise((r) => { link.onload = r; });
 		}
-		document.documentElement.setAttribute("data-ui5-glass-theme", "blue");
+		document.documentElement.setAttribute("data-ui5-glass-theme", "teal");
 	});
 	expect(await fonts()).toEqual(compiled);
 	expect(compiled[0]).toBe("Lato");

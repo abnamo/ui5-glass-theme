@@ -1,19 +1,19 @@
 # @abnamo/ui5-glass-theme
 
-A glass theme for **SAPUI5 / OpenUI5**: frosted surfaces over a soft coloured ground, built on SAP Horizon. Two UI5 themes, `abnamo_glass` (light) and `abnamo_glass_dark`, compiled the way SAP builds custom themes. An app or a launchpad needs nothing but the theme: no script, no extra stylesheet.
+A glass theme for **SAPUI5 / OpenUI5**: frosted surfaces over a soft coloured ground, built on SAP Horizon. UI5 themes in two colours, compiled the way SAP builds custom themes: `abnamo_glass` and `abnamo_glass_dark` in teal, `abnamo_glass_blue` and `abnamo_glass_blue_dark` in blue. Teal and blue differ in colour only. An app or a launchpad needs nothing but the theme: no script, no extra stylesheet.
 
 ![abnamo_glass](docs/light.png)
 
-| abnamo_glass_dark | The same app in SAP Horizon, for comparison |
-|---|---|
-| ![abnamo_glass_dark](docs/dark.png) | ![sap_horizon](docs/horizon.png) |
+| abnamo_glass_dark | abnamo_glass_blue | The same app in SAP Horizon, for comparison |
+|---|---|---|
+| ![abnamo_glass_dark](docs/dark.png) | ![abnamo_glass_blue](docs/blue.png) | ![sap_horizon](docs/horizon.png) |
 
 **Live demo: [abnamo.github.io/ui5-glass-theme](https://abnamo.github.io/ui5-glass-theme/)** (your system's dark mode applies).
 
 ## What's in it
 
 - **`themes/UI5/`**: the compiled themes for 11 libraries (sap.m, sap.f, sap.ui.core, sap.ui.layout, sap.ui.table, sap.uxap, sap.ui.mdc and more): `library.css`, `library-RTL.css`, `library-parameters.json`, and the fonts. UI5 loads them like any SAP theme, so `Theming.setTheme`, `Parameters.get` and theme parameters in your own CSS all work.
-- **How they are built:** `abnamo_glass` extends `sap_horizon`, and `abnamo_glass_dark` extends `sap_horizon_dark`. Per library, a `library.source.less` imports Horizon's and sets the parameters of SAP's Theming Base Content again (brand colour, buttons, links, fields, radii, surfaces, font), so everything Horizon derives from them follows. On top comes custom CSS, as in a Theme Designer theme, for what parameters can't say:
+- **How they are built:** the light themes extend `sap_horizon`, the dark ones `sap_horizon_dark`. Per library, a `library.source.less` imports Horizon's and sets the parameters of SAP's Theming Base Content again (brand colour, buttons, links, fields, radii, surfaces, font), so everything Horizon derives from them follows. On top comes custom CSS, as in a Theme Designer theme, for what parameters can't say:
   - the coloured ground behind the page;
   - frosted glass (`backdrop-filter`) on page headers, panels, tiles and cards;
   - segmented buttons drawn the way Apple draws them;
@@ -39,6 +39,8 @@ Serve `themes/UI5/` from the package at some URL; below that's `/ui5-glass-theme
 </script>
 ```
 
+For blue, the same with `abnamo_glass_blue` and `abnamo_glass_blue_dark`.
+
 Or copy `themes/UI5/sap/` into your app's `resources/`; then no theme root is needed.
 
 ### In a launchpad
@@ -46,7 +48,7 @@ Or copy `themes/UI5/sap/` into your app's `resources/`; then no theme root is ne
 The launchpad loads the theme the same way. You don't add code to it, only a theme root:
 
 - **To try it**, add `?sap-theme=abnamo_glass@/ui5-glass-theme/themes` to the launchpad's URL. UI5 adds `UI5/` itself.
-- **For your users**, deploy `themes/UI5/` where the launchpad can reach it, for example as a static app. Then make `abnamo_glass` and `abnamo_glass_dark` available in your platform's theme settings, with that URL as the theme root. Each user can then pick light or dark like any SAP theme.
+- **For your users**, deploy `themes/UI5/` where the launchpad can reach it, for example as a static app. Then make the themes available in your platform's theme settings, with that URL as the theme root. Each user can then pick light or dark like any SAP theme.
 
 So far the themes have been tested in standalone UI5 apps, not yet in an SAP launchpad. Reports are welcome.
 

@@ -31,8 +31,8 @@ html[data-ui5-glass-theme] {
 	--glass-ambient-2: #b9a6ff;
 	--glass-ambient-3: #7ff0d4;
 	--glass-ambient-strength: .75;
-	--glass-surface: rgba(255, 255, 255, .62);
-	--glass-surface-strong: rgba(255, 255, 255, .9);
+	--glass-surface: rgba(255, 255, 255, .7);
+	--glass-surface-strong: rgba(255, 255, 255, .92);
 	--glass-edge: rgba(255, 255, 255, .8);
 	--glass-sheen: rgba(255, 255, 255, .95);
 	--glass-shadow: 0 1px 2px rgba(20, 40, 70, .06), 0 8px 32px rgba(20, 40, 70, .10);
@@ -49,8 +49,6 @@ html[data-ui5-glass-theme="teal"] {
 	--glass-ambient-2: #bfe3ff;
 	--glass-ambient-3: #e3f7c8;
 	--glass-ambient-strength: .6;
-	--glass-surface: rgba(255, 255, 255, .7);
-	--glass-surface-strong: rgba(255, 255, 255, .92);
 	--glass-scrollbar: rgba(10, 60, 56, .28);
 }
 /* dark: the system setting without boot.js, else the mode */

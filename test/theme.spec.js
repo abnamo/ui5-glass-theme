@@ -82,12 +82,13 @@ test.describe("boot.js with the compiled themes (data-ui5-glass-theme-root)", ()
 		await page.goto("/test/page-compiled.html");
 		const c = await config(page);
 		expect(c.theme).toBe("abnamo_glass");
-		expect(c.roots).toEqual({ abnamo_glass: "/themes/UI5/", abnamo_glass_dark: "/themes/UI5/" });
+		expect(c.roots).toEqual({ abnamo_glass: "/themes/UI5/", abnamo_glass_dark: "/themes/UI5/",
+			abnamo_glass_blue: "/themes/UI5/", abnamo_glass_blue_dark: "/themes/UI5/" });
 	});
-	test("blue and off: Horizon, which the CSS layer recolours", async ({ page }) => {
+	test("blue: abnamo_glass_blue; off: Horizon", async ({ page }) => {
 		await page.goto("/test/page-compiled.html");
 		await page.evaluate(() => window.ui5GlassTheme.set("blue"));
-		expect((await config(page)).api).toBe("sap_horizon");
+		expect((await config(page)).api).toBe("abnamo_glass_blue");
 		await page.evaluate(() => window.ui5GlassTheme.set("teal"));
 		expect((await config(page)).api).toBe("abnamo_glass");
 		await page.evaluate(() => window.ui5GlassTheme.set(null));
