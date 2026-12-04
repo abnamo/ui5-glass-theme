@@ -1,4 +1,4 @@
-// Screenshots of the demo (OpenUI5 from SAP's CDN): blue, teal and plain Horizon, light and dark.
+// Screenshots of the demo (OpenUI5 from SAP's CDN): the glass theme and plain Horizon, light and dark.
 // node test/shots.js [--stdout]   writes docs/shots/*.png, or prints them as base64 between markers
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -14,8 +14,8 @@ try {
 	for (const [engine, type] of [["chromium", chromium], ["webkit", webkit]]) {
 		const browser = await type.launch();
 		for (const scheme of ["light", "dark"]) {
-			for (const glass of ["blue", "teal", "off"]) {
-				if (engine === "webkit" && glass !== "teal") continue;
+			for (const glass of ["on", "off"]) {
+				if (engine === "webkit" && glass !== "on") continue;
 				const page = await browser.newPage({ viewport: { width: 1280, height: 760 }, colorScheme: scheme });
 				await page.goto(`http://localhost:4301/demo/?glass=${glass}`);
 				await page.getByText("Recent travels").waitFor({ timeout: 60_000 });

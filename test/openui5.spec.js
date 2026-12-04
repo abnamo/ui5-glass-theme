@@ -1,5 +1,5 @@
-// The compiled themes in OpenUI5 itself: the demo (OpenUI5 from SAP's CDN, the themes from
-// themes/UI5/, built by `npm run build:themes`). Needs the network.
+// The compiled themes in OpenUI5 itself: the demo, a plain UI5 app with nothing but the theme
+// (OpenUI5 from SAP's CDN, the themes from themes/UI5/, built by `npm run build:themes`). Needs the network.
 import { test, expect } from "@playwright/test";
 
 const ui5 = (page, fn) => page.evaluate(fn);
@@ -33,8 +33,16 @@ const icons = (page) => page.evaluate(async () => {
 	return faces.map((f) => f.status);
 });
 
-test("teal is abnamo_glass: UI5's own theme, its parameters teal, its CSS from the theme root", async ({ page }) => {
-	await open(page, "?glass=teal");
+// what the page looks like, from the theme alone
+const look = (page) => page.evaluate(() => {
+	const css = (e, pseudo) => getComputedStyle(e, pseudo);
+	return { html: css(document.documentElement).backgroundColor, body: css(document.body).backgroundColor,
+		ground: css(document.body, "::before").backgroundImage, scrollbars: css(document.documentElement).scrollbarColor,
+		panel: css(document.querySelector(".sapMPanel")).backdropFilter };
+});
+
+test("abnamo_glass: UI5's own theme, its parameters teal, its CSS from the theme root", async ({ page }) => {
+	await open(page);
 	const s = await state(page);
 	expect(s.theme).toBe("abnamo_glass");
 	expect(s.brand).toBe("#0e8f86");
@@ -44,36 +52,59 @@ test("teal is abnamo_glass: UI5's own theme, its parameters teal, its CSS from t
 	expect(await page.locator("body").evaluate((b) => getComputedStyle(b).fontFamily)).toContain("Lato");
 });
 
-test("segmented buttons: the selected one a soft tint, the focus frame a pill like the button", async ({ page }) => {
-	await open(page, "?glass=teal");
-	await page.getByText("Teal", { exact: true }).click();   // already selected: focus only
-	const inner = page.locator(".sapMSegBBtnSel .sapMSegBBtnInner").first();
-	const look = await inner.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).borderTopColor,
-		focus: getComputedStyle(e, "::after").borderTopLeftRadius, focused: e.closest(".sapMSegBBtn") === document.activeElement }));
-	expect(look.focused).toBe(true);
-	expect(look.focus).toBe("999px");
-	expect(look.border).toBe("rgba(0, 0, 0, 0)");   // no outline of its own: the fill shows through
-	expect(look.bg).not.toBe("rgb(14, 143, 134)");   // not the full accent
+test("the theme alone is the whole look: ground, frost and scrollbars, without any other stylesheet or script", async ({ page }) => {
+	await open(page);
+	expect(await page.locator("link[rel=stylesheet]:not([id^='sap-ui-theme-']), script[src*='boot.js']").count()).toBe(0);
+	const l = await look(page);
+	expect(l.html).toBe("rgb(245, 251, 250)");   // the ground
+	expect(l.body).toBe("rgba(0, 0, 0, 0)");
+	expect(l.ground).toContain("radial-gradient");
+	expect(l.panel).toContain("blur");
+	expect(l.scrollbars).toBe("auto");   // the system's own scrollbars, not UI5's grey bar
 });
 
-test("the switch goes through Theming.setTheme: off is sap_horizon, on again abnamo_glass", async ({ page }) => {
+test("segmented buttons the way Apple draws them: a raised thumb, no outline, a focus halo only from the keyboard", async ({ page }) => {
+	await open(page);
+	await page.getByText("Glass", { exact: true }).click();   // already selected: focus only
+	const selected = await page.locator(".sapMSegBBtnSel .sapMSegBBtnInner").first().evaluate((e) => ({
+		bg: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).borderTopColor, shadow: getComputedStyle(e).boxShadow,
+		frame: getComputedStyle(e, "::after").display, focused: e.closest(".sapMSegBBtn") === document.activeElement }));
+	const halo = "0px 0px 0px 3px";
+	expect(selected.focused).toBe(true);
+	expect(selected.frame).toBe("none");   // never Horizon's solid frame
+	expect(selected.shadow).not.toContain(halo);   // and no focus halo after a click
+	expect(selected.shadow).toContain("0px 3px 8px");   // the thumb's own shadow
+	expect(selected.border).toBe("rgba(0, 0, 0, 0)");
+	expect(selected.bg).toBe("rgb(255, 255, 255)");
+	for (const label of await page.locator(".sapMSegBBtnInner").all()) {   // every label in full
+		expect(await label.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+	}
+	await page.keyboard.press("ArrowRight");   // from the keyboard: the halo (it fades in)
+	await expect.poll(() => page.locator(".sapMSegBBtn:focus .sapMSegBBtnInner").evaluate((e) => getComputedStyle(e).boxShadow)).toContain(halo);
+});
+
+test("the switch goes through Theming.setTheme: to sap_horizon, the glass gone; back to abnamo_glass", async ({ page }) => {
 	test.setTimeout(90_000);   // Horizon's CSS comes from the CDN, library by library
-	await open(page, "?glass=teal");
+	await open(page);
 	await page.getByText("SAP Horizon", { exact: true }).click();
 	await expect.poll(async () => (await state(page)).theme).toBe("sap_horizon");
 	expect((await state(page)).brand).toBe("#0070f2");
-	await page.getByText("Teal", { exact: true }).click();
+	const plain = await look(page);
+	expect(plain.ground).toBe("none");
+	expect(plain.panel).toBe("none");
+	await page.getByText("Glass", { exact: true }).click();
 	await expect.poll(async () => (await state(page)).theme).toBe("abnamo_glass");
 });
 
 test.describe("dark", () => {
 	test.use({ colorScheme: "dark" });
 	test("abnamo_glass_dark", async ({ page }) => {
-		await open(page, "?glass=teal");
+		await open(page);
 		const s = await state(page);
 		expect(s.theme).toBe("abnamo_glass_dark");
 		expect(s.brand).toBe("#2bc3b6");
 		readable(s.text);
 		expect(await icons(page)).toContain("loaded");
+		expect((await look(page)).html).toBe("rgb(10, 19, 20)");
 	});
 });

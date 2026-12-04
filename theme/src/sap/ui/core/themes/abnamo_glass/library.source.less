@@ -7,3 +7,58 @@
 @import "../sap_horizon/library.source.less";
 @import "parameters.less";
 @import "fonts.less";
+
+// ---------- the glass ----------
+// After Horizon's own :root parameters (each library's CSS has them, hence the specificity)
+html:root:root:root {
+	--glass-ground: #f5fbfa;
+	--glass-surface: rgba(255, 255, 255, .7);
+	--glass-surface-strong: rgba(255, 255, 255, .92);
+	--glass-edge: rgba(255, 255, 255, .8);
+	--glass-sheen: rgba(255, 255, 255, .95);
+	--glass-shadow: 0 1px 2px rgba(20, 40, 70, .06), 0 8px 32px rgba(20, 40, 70, .10);
+	--glass-blur: 24px;
+	--glass-radius: 1.25rem;
+	// the page's own backgrounds transparent, so the ground shows through (the LESS parameters keep
+	// the ground colour, which Horizon derives other colours from)
+	--sapBackgroundColor: transparent;
+	--sapShellColor: transparent;
+	--sapShell_Background: transparent;
+	background-color: #f5fbfa;
+	// the system's own scrollbars (thin, overlay on macOS), not UI5's classic bar on a grey track
+	scrollbar-color: auto;
+}
+html .sapUiBody, html .sapUiGlobalBackgroundColor, html .sapMShellGlobalInnerBackground { background-color: transparent; }
+
+// the ground: soft colour fields the glass picks up, drifting slowly
+html .sapUiBody::before {
+	content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+	background:
+		radial-gradient(32vmax 32vmax at 22% 28%, #9be8dc, transparent 70%),
+		radial-gradient(30vmax 30vmax at 78% 26%, #bfe3ff, transparent 70%),
+		radial-gradient(36vmax 36vmax at 62% 74%, #e3f7c8, transparent 70%);
+	opacity: .6; filter: blur(64px);
+	animation: abnamoGlassDrift 60s ease-in-out infinite alternate;
+}
+@keyframes abnamoGlassDrift {
+	to { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg) scale(1.05); }
+}
+
+// the system settings: no motion; no transparency (opaque surfaces, no ground); no backdrop-filter
+@media (prefers-reduced-motion: reduce) {
+	html .sapUiBody::before { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+	html:root:root:root {
+		--glass-surface: #fff; --glass-surface-strong: #fff;
+		--sapPageHeader_Background: #fff; --sapPageFooter_Background: #fff; --sapObjectHeader_Background: #fff;
+		--sapGroup_ContentBackground: #fff; --sapTile_Background: #fff;
+	}
+	html .sapUiBody::before { display: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	html:root:root:root {
+		--sapPageHeader_Background: #fff; --sapPageFooter_Background: #fff;
+		--sapGroup_ContentBackground: #fff; --sapTile_Background: #fff;
+	}
+}

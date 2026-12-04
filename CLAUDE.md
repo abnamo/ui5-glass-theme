@@ -1,6 +1,6 @@
 # @abnamo/ui5-glass-theme
 
-Open source (Apache-2.0): a glass look on top of SAP Horizon for OpenUI5/SAPUI5 and UI5 Web Components. Two parts: the compiled UI5 themes `abnamo_glass` / `abnamo_glass_dark` (a UI5 Tooling theme library, the SAP way) and the CSS layer (`ui5-glass-theme.css`, `openui5.css`) for what a UI5 theme can't do and for Web Components.
+Open source (Apache-2.0): a glass look on top of SAP Horizon for OpenUI5/SAPUI5 and UI5 Web Components. Two parts: the compiled UI5 themes `abnamo_glass` / `abnamo_glass_dark` (a UI5 Tooling theme library, the SAP way), which carry the whole look themselves (parameters plus custom CSS from `extraCss` in scripts/generate.js), so an app or launchpad needs no script and no extra stylesheet; and the CSS layer (`ui5-glass-theme.css`, optional `boot.js`) for UI5 Web Components and pages outside UI5.
 
 - Colours live in `scripts/tokens.js` only. `npm run generate` writes them into `ui5-glass-theme.css` (between the "generated" markers) and `theme/src/` (both committed). `npm run build:themes` compiles `themes/UI5/` (not committed; built in CI and by `prepack`).
 - The theme sources set parameters of SAP's Theming Base Content in `parameters.less`, never Horizon's CSS. Text colours that Horizon derives with `contrast()` from a background we make transparent must be set explicitly (else light text on light glass).

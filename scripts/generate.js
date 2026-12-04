@@ -168,16 +168,125 @@ function parameters(t, mode) {
 	};
 }
 
-// CSS rules on top, where Horizon hard-codes what the parameters don't reach (as custom CSS in a
-// Theme Designer theme)
-const extraCss = {
-	"sap.m": `
-// segmented buttons: the focus frame follows the pill, not Horizon's fixed .375rem corners
-.sapMSegBBtnFocusable .sapMSegBBtnInner::after {
-	border-radius: @sapButton_Segment_BorderCornerRadius !important;   // Horizon's focus rules carry up to eight classes
+// Custom CSS on top (as in a Theme Designer theme): the glass itself, and what Horizon hard-codes
+// where its parameters don't reach. It is part of the compiled theme, so the theme alone is the
+// whole look: no extra stylesheet, no JavaScript (a launchpad loads nothing else).
+function extraCss(library, t, mode) {
+	const dark = mode === "dark";
+	const opaque = dark ? "#1d232a" : "#fff";
+	if (library === "sap.ui.core") return `
+// ---------- the glass ----------
+// After Horizon's own :root parameters (each library's CSS has them, hence the specificity)
+html:root:root:root {
+	--glass-ground: ${t.ground};
+	--glass-surface: ${t.surface};
+	--glass-surface-strong: ${t.surfaceStrong};
+	--glass-edge: ${t.edge};
+	--glass-sheen: ${t.sheen};
+	--glass-shadow: ${t.shadow};
+	--glass-blur: 24px;
+	--glass-radius: 1.25rem;
+	// the page's own backgrounds transparent, so the ground shows through (the LESS parameters keep
+	// the ground colour, which Horizon derives other colours from)
+	--sapBackgroundColor: transparent;
+	--sapShellColor: transparent;
+	--sapShell_Background: transparent;
+	background-color: ${t.ground};
+	// the system's own scrollbars (thin, overlay on macOS), not UI5's classic bar on a grey track
+	scrollbar-color: auto;
 }
-`
-};
+html .sapUiBody, html .sapUiGlobalBackgroundColor, html .sapMShellGlobalInnerBackground { background-color: transparent; }
+
+// the ground: soft colour fields the glass picks up, drifting slowly
+html .sapUiBody::before {
+	content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+	background:
+		radial-gradient(32vmax 32vmax at 22% 28%, ${t.ambient1}, transparent 70%),
+		radial-gradient(30vmax 30vmax at 78% 26%, ${t.ambient2}, transparent 70%),
+		radial-gradient(36vmax 36vmax at 62% 74%, ${t.ambient3}, transparent 70%);
+	opacity: ${t.ambientStrength}; filter: blur(64px);
+	animation: abnamoGlassDrift 60s ease-in-out infinite alternate;
+}
+@keyframes abnamoGlassDrift {
+	to { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg) scale(1.05); }
+}
+
+// the system settings: no motion; no transparency (opaque surfaces, no ground); no backdrop-filter
+@media (prefers-reduced-motion: reduce) {
+	html .sapUiBody::before { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+	html:root:root:root {
+		--glass-surface: ${opaque}; --glass-surface-strong: ${opaque};
+		--sapPageHeader_Background: ${opaque}; --sapPageFooter_Background: ${opaque}; --sapObjectHeader_Background: ${opaque};
+		--sapGroup_ContentBackground: ${opaque}; --sapTile_Background: ${opaque};
+	}
+	html .sapUiBody::before { display: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	html:root:root:root {
+		--sapPageHeader_Background: ${opaque}; --sapPageFooter_Background: ${opaque};
+		--sapGroup_ContentBackground: ${opaque}; --sapTile_Background: ${opaque};
+	}
+}
+`;
+	if (library === "sap.m") return `
+// ---------- the frost: page header and footer, panels, tiles, cards ----------
+html .sapMPageHeader, html .sapMPageFooter, html .sapMPanel, html .sapMGT, html .sapFCard {
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+	backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+}
+html .sapMPanel, html .sapMGT, html .sapFCard {
+	border: 1px solid var(--glass-edge);
+	border-radius: var(--glass-radius);
+	box-shadow: inset 0 1px 0 var(--glass-sheen), var(--glass-shadow);
+	overflow: hidden;
+}
+html .sapMPageHeader { box-shadow: 0 1px 0 var(--glass-edge); }
+@media (prefers-reduced-transparency: reduce) {
+	html .sapMPageHeader, html .sapMPageFooter, html .sapMPanel, html .sapMGT, html .sapFCard { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+// ---------- segmented buttons, the way Apple draws them ----------
+// a quiet track, and the selected segment a raised thumb on it: no outlines, no accent fill
+// (Horizon's rules carry up to eight classes, hence !important)
+.sapMSegB .sapMSegBBtn .sapMSegBBtnInnerWrapper {
+	border-color: transparent !important;
+	background-color: ${dark ? "rgba(118, 118, 128, .24)" : "rgba(118, 118, 128, .12)"} !important;
+	padding: 2px 0;
+}
+.sapMSegB .sapMSegBBtn:first-child .sapMSegBBtnInnerWrapper { padding-left: 2px; }
+.sapMSegB .sapMSegBBtn.sapMSegBtnLastVisibleButton .sapMSegBBtnInnerWrapper { padding-right: 2px; }
+.sapMSegB .sapMSegBBtn .sapMSegBBtnInner {
+	border-color: transparent !important;
+	border-radius: @sapButton_Segment_BorderCornerRadius !important;
+	background: transparent !important;
+	color: @sapTextColor !important;
+	height: 2rem; line-height: 2rem;
+	transition: background-color .2s, box-shadow .2s;
+}
+.sapMSegB .sapMSegBBtn .sapMSegBBtnInner .sapUiIcon { color: @sapTextColor !important; line-height: 2rem; }
+html.sap-desktop .sapMSegB .sapMSegBBtnFocusable:not(.sapMSegBBtnSel):hover .sapMSegBBtnInner {
+	background: ${dark ? "rgba(255, 255, 255, .06)" : "rgba(118, 118, 128, .1)"} !important;
+}
+.sapMSegB .sapMSegBBtn.sapMSegBBtnSel .sapMSegBBtnInner {
+	background: ${dark ? "rgba(255, 255, 255, .2)" : "#fff"} !important;
+	box-shadow: ${dark ? "0 3px 8px rgba(0, 0, 0, .3)" : "0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04)"};
+}
+// focus: a soft halo around the segment, as macOS draws it, instead of Horizon's solid 2px frame
+// (its ::after). Not after a mouse click: UI5 focuses the segment by script on mousedown (so
+// :focus-visible matches too) and marks that focus with sapMBtnFocusFromTouch.
+.sapMSegBBtnFocusable .sapMSegBBtnInner::after { display: none !important; }
+.sapMSegBContentFit .sapMSegBBtn { overflow: visible; }   // room for the halo (the label keeps its own ellipsis)
+.sapMSegB .sapMSegBBtnFocusable:focus:not(.sapMBtnFocusFromTouch) .sapMSegBBtnInner {
+	box-shadow: 0 0 0 3px fade(@sapContent_FocusColor, 45%) !important;
+}
+.sapMSegB .sapMSegBBtnFocusable.sapMSegBBtnSel:focus:not(.sapMBtnFocusFromTouch) .sapMSegBBtnInner {
+	box-shadow: 0 0 0 3px fade(@sapContent_FocusColor, 45%), ${dark ? "0 3px 8px rgba(0, 0, 0, .3)" : "0 3px 8px rgba(0, 0, 0, .12)"} !important;
+}
+`;
+	return "";
+}
 
 const up = (library) => "../".repeat(library.split(".").length + 2); // from <lib>/themes/<theme>/ to the resources root
 const fontsCss = await readFile(join(root, "fonts/fonts.css"), "utf8");
@@ -193,7 +302,7 @@ for (const theme of ui5Themes) {
 
 @import "../${theme.extends}/library.source.less";
 @import "${library === "sap.ui.core" ? "parameters.less" : params}";
-${library === "sap.ui.core" ? '@import "fonts.less";\n' : ""}${extraCss[library] ?? ""}`);
+${library === "sap.ui.core" ? '@import "fonts.less";\n' : ""}${extraCss(library, t, theme.mode)}`);
 	}
 	const core = join(src, "sap/ui/core/themes", theme.id);
 	await writeFile(join(core, ".theming"), `${JSON.stringify({ sEntity: "Theme", sId: theme.id, oExtends: theme.extends, sVendor: "Abnamo" }, null, 2)}\n`);

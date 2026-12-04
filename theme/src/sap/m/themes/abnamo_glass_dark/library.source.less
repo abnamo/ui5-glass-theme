@@ -7,7 +7,56 @@
 @import "../sap_horizon_dark/library.source.less";
 @import "../../../../sap/ui/core/themes/abnamo_glass_dark/parameters.less";
 
-// segmented buttons: the focus frame follows the pill, not Horizon's fixed .375rem corners
-.sapMSegBBtnFocusable .sapMSegBBtnInner::after {
-	border-radius: @sapButton_Segment_BorderCornerRadius !important;   // Horizon's focus rules carry up to eight classes
+// ---------- the frost: page header and footer, panels, tiles, cards ----------
+html .sapMPageHeader, html .sapMPageFooter, html .sapMPanel, html .sapMGT, html .sapFCard {
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+	backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+}
+html .sapMPanel, html .sapMGT, html .sapFCard {
+	border: 1px solid var(--glass-edge);
+	border-radius: var(--glass-radius);
+	box-shadow: inset 0 1px 0 var(--glass-sheen), var(--glass-shadow);
+	overflow: hidden;
+}
+html .sapMPageHeader { box-shadow: 0 1px 0 var(--glass-edge); }
+@media (prefers-reduced-transparency: reduce) {
+	html .sapMPageHeader, html .sapMPageFooter, html .sapMPanel, html .sapMGT, html .sapFCard { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+// ---------- segmented buttons, the way Apple draws them ----------
+// a quiet track, and the selected segment a raised thumb on it: no outlines, no accent fill
+// (Horizon's rules carry up to eight classes, hence !important)
+.sapMSegB .sapMSegBBtn .sapMSegBBtnInnerWrapper {
+	border-color: transparent !important;
+	background-color: rgba(118, 118, 128, .24) !important;
+	padding: 2px 0;
+}
+.sapMSegB .sapMSegBBtn:first-child .sapMSegBBtnInnerWrapper { padding-left: 2px; }
+.sapMSegB .sapMSegBBtn.sapMSegBtnLastVisibleButton .sapMSegBBtnInnerWrapper { padding-right: 2px; }
+.sapMSegB .sapMSegBBtn .sapMSegBBtnInner {
+	border-color: transparent !important;
+	border-radius: @sapButton_Segment_BorderCornerRadius !important;
+	background: transparent !important;
+	color: @sapTextColor !important;
+	height: 2rem; line-height: 2rem;
+	transition: background-color .2s, box-shadow .2s;
+}
+.sapMSegB .sapMSegBBtn .sapMSegBBtnInner .sapUiIcon { color: @sapTextColor !important; line-height: 2rem; }
+html.sap-desktop .sapMSegB .sapMSegBBtnFocusable:not(.sapMSegBBtnSel):hover .sapMSegBBtnInner {
+	background: rgba(255, 255, 255, .06) !important;
+}
+.sapMSegB .sapMSegBBtn.sapMSegBBtnSel .sapMSegBBtnInner {
+	background: rgba(255, 255, 255, .2) !important;
+	box-shadow: 0 3px 8px rgba(0, 0, 0, .3);
+}
+// focus: a soft halo around the segment, as macOS draws it, instead of Horizon's solid 2px frame
+// (its ::after). Not after a mouse click: UI5 focuses the segment by script on mousedown (so
+// :focus-visible matches too) and marks that focus with sapMBtnFocusFromTouch.
+.sapMSegBBtnFocusable .sapMSegBBtnInner::after { display: none !important; }
+.sapMSegBContentFit .sapMSegBBtn { overflow: visible; }   // room for the halo (the label keeps its own ellipsis)
+.sapMSegB .sapMSegBBtnFocusable:focus:not(.sapMBtnFocusFromTouch) .sapMSegBBtnInner {
+	box-shadow: 0 0 0 3px fade(@sapContent_FocusColor, 45%) !important;
+}
+.sapMSegB .sapMSegBBtnFocusable.sapMSegBBtnSel:focus:not(.sapMBtnFocusFromTouch) .sapMSegBBtnInner {
+	box-shadow: 0 0 0 3px fade(@sapContent_FocusColor, 45%), 0 3px 8px rgba(0, 0, 0, .3) !important;
 }
