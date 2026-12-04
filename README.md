@@ -120,6 +120,8 @@ The latest Chrome, Edge, Safari and Firefox. The glass needs `backdrop-filter`; 
 
 ## Demo
 
+**Live: [abnamo.github.io/ui5-glass-theme](https://abnamo.github.io/ui5-glass-theme/)** (`?glass=blue` or `?glass=off` in the address; your system's dark mode applies). Locally:
+
 ```sh
 npm run build:themes
 npm run demo   # http://localhost:4300/demo/  (OpenUI5 from SAP's CDN)

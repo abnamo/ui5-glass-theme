@@ -35,3 +35,8 @@ html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMPageHeader { box
 @media (prefers-reduced-transparency: reduce) {
 	html[data-ui5-glass-theme] :is(.sapMPageHeader, .sapMPageFooter, .sapMPanel, .sapMGT, .sapFCard) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* segmented buttons: the focus frame follows the pill, not Horizon's fixed .375rem corners */
+html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMSegBBtnFocusable .sapMSegBBtnInner::after {
+	border-radius: var(--sapButton_Segment_BorderCornerRadius) !important;   /* Horizon's focus rules carry up to eight classes */
+}

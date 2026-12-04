@@ -6,3 +6,8 @@
 
 @import "../sap_horizon/library.source.less";
 @import "../../../../sap/ui/core/themes/abnamo_glass/parameters.less";
+
+// segmented buttons: the focus frame follows the pill, not Horizon's fixed .375rem corners
+.sapMSegBBtnFocusable .sapMSegBBtnInner::after {
+	border-radius: @sapButton_Segment_BorderCornerRadius !important;   // Horizon's focus rules carry up to eight classes
+}

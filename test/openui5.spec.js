@@ -44,6 +44,18 @@ test("teal is abnamo_glass: UI5's own theme, its parameters teal, its CSS from t
 	expect(await page.locator("body").evaluate((b) => getComputedStyle(b).fontFamily)).toContain("Lato");
 });
 
+test("segmented buttons: the selected one a soft tint, the focus frame a pill like the button", async ({ page }) => {
+	await open(page, "?glass=teal");
+	await page.getByText("Teal", { exact: true }).click();   // already selected: focus only
+	const inner = page.locator(".sapMSegBBtnSel .sapMSegBBtnInner").first();
+	const look = await inner.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).borderTopColor,
+		focus: getComputedStyle(e, "::after").borderTopLeftRadius, focused: e.closest(".sapMSegBBtn") === document.activeElement }));
+	expect(look.focused).toBe(true);
+	expect(look.focus).toBe("999px");
+	expect(look.border).toBe("rgba(0, 0, 0, 0)");   // no outline of its own: the fill shows through
+	expect(look.bg).not.toBe("rgb(14, 143, 134)");   // not the full accent
+});
+
 test("the switch goes through Theming.setTheme: off is sap_horizon, on again abnamo_glass", async ({ page }) => {
 	test.setTimeout(90_000);   // Horizon's CSS comes from the CDN, library by library
 	await open(page, "?glass=teal");

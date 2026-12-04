@@ -126,9 +126,9 @@ function parameters(t, mode) {
 				// selected (segmented and toggle buttons): a soft tint without an outline of its own, where
 				// Horizon has lighten(…, 54) / darken(…, 52) of the brand colour (loud mint, near black in teal)
 				sapButton_Selected_Background: tint(17),
-				sapButton_Selected_BorderColor: tint(17),
+				sapButton_Selected_BorderColor: "transparent",   // the fill shows through, in every state
 				sapButton_Selected_Hover_Background: tint(24),
-				sapButton_Selected_Hover_BorderColor: tint(24),
+				sapButton_Selected_Hover_BorderColor: "transparent",
 				sapList_SelectionBackgroundColor: tint(8)   // its hover Horizon derives
 			};
 		})(),
@@ -168,6 +168,17 @@ function parameters(t, mode) {
 	};
 }
 
+// CSS rules on top, where Horizon hard-codes what the parameters don't reach (as custom CSS in a
+// Theme Designer theme)
+const extraCss = {
+	"sap.m": `
+// segmented buttons: the focus frame follows the pill, not Horizon's fixed .375rem corners
+.sapMSegBBtnFocusable .sapMSegBBtnInner::after {
+	border-radius: @sapButton_Segment_BorderCornerRadius !important;   // Horizon's focus rules carry up to eight classes
+}
+`
+};
+
 const up = (library) => "../".repeat(library.split(".").length + 2); // from <lib>/themes/<theme>/ to the resources root
 const fontsCss = await readFile(join(root, "fonts/fonts.css"), "utf8");
 const src = join(root, "theme/src");
@@ -182,7 +193,7 @@ for (const theme of ui5Themes) {
 
 @import "../${theme.extends}/library.source.less";
 @import "${library === "sap.ui.core" ? "parameters.less" : params}";
-${library === "sap.ui.core" ? '@import "fonts.less";\n' : ""}`);
+${library === "sap.ui.core" ? '@import "fonts.less";\n' : ""}${extraCss[library] ?? ""}`);
 	}
 	const core = join(src, "sap/ui/core/themes", theme.id);
 	await writeFile(join(core, ".theming"), `${JSON.stringify({ sEntity: "Theme", sId: theme.id, oExtends: theme.extends, sVendor: "Abnamo" }, null, 2)}\n`);

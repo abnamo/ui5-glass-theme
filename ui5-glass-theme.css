@@ -187,9 +187,9 @@ html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) {
 	--sapButton_Neutral_Active_BorderColor: var(--glass-accent);
 	/* selected (segmented and toggle buttons): a soft tint, no outline of its own */
 	--sapButton_Selected_Background: var(--glass-tint-strong);
-	--sapButton_Selected_BorderColor: var(--glass-tint-strong);
+	--sapButton_Selected_BorderColor: transparent;   /* the fill shows through, in every state */
 	--sapButton_Selected_Hover_Background: color-mix(in srgb, var(--glass-accent) 24%, var(--glass-surface-strong));
-	--sapButton_Selected_Hover_BorderColor: color-mix(in srgb, var(--glass-accent) 24%, var(--glass-surface-strong));
+	--sapButton_Selected_Hover_BorderColor: transparent;
 	--sapButton_Track_Selected_Background: var(--glass-accent);
 	--sapButton_Track_Selected_BorderColor: var(--glass-accent);
 	--sapField_Hover_BorderColor: var(--glass-accent);
