@@ -2,7 +2,7 @@
 /* For OpenUI5/SAPUI5 apps (sap.m and friends), on top of ui5-glass-theme.css: the app's surfaces
  * become glass over the ground. Load it after OpenUI5's theme, or anywhere: it only sets Horizon
  * parameters (and a blur on the few large surfaces), scoped to html[data-ui5-glass-theme].
- * Fields, popovers and dialogs keep their opaque Horizon backgrounds, for legibility.
+ * Fields keep their opaque Horizon backgrounds; dialogs and popovers get a nearly opaque frost.
  */
 html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) {
 	--sapPageHeader_Background: var(--glass-surface-strong);
@@ -32,8 +32,32 @@ html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMPanel, .sapM
 }
 html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMPageHeader { box-shadow: 0 1px 0 var(--glass-edge); }
 
+/* dialogs and popovers (the controls' own too, as a Select's list full screen on a phone): Horizon
+   paints them with --sapGroup_ContentBackground, translucent here for panels; they get a nearly
+   opaque fill of their own under a strong blur, so their text reads over anything */
+html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog:not(.sapMActionSheetDialog, .sapMBusyDialog-Light), .sapMPopover) {
+	background: var(--glass-overlay);
+	-webkit-backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
+	backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
+}
+/* full screen (a phone's select list, stretched dialogs): opaque, as iOS draws its sheets */
+html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMDialog.sapMDialogStretched:not(.sapMActionSheetDialog, .sapMBusyDialog-Light) { background: var(--glass-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog:not(.sapMActionSheetDialog, .sapMBusyDialog-Light) > .sapMDialogSection, .sapMPopover .sapMPopoverCont, .sapMDialog .sapMPageBgStandard, .sapMPopover .sapMPageBgStandard) { background: transparent; }
+html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog.sapMActionSheetDialog > .sapMDialogSection, .sapMPopoverArr::after) { background-color: var(--glass-overlay); }
+/* behind a modal dialog: the page dimmed and slightly blurred (the colour carries the dimming, as
+   Horizon's opacity would fade the blur too) */
+html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapUiBLy {
+	background-color: var(--glass-scrim);
+	opacity: 1;
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+}
+
 @media (prefers-reduced-transparency: reduce) {
-	html[data-ui5-glass-theme] :is(.sapMPageHeader, .sapMPageFooter, .sapMPanel, .sapMGT, .sapFCard) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+	html[data-ui5-glass-theme] :is(.sapMPageHeader, .sapMPageFooter, .sapMPanel, .sapMGT, .sapFCard, .sapMDialog, .sapMPopover, .sapUiBLy) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog, .sapMPopover) { --glass-overlay: var(--glass-surface-strong); }
 }
 
 /* the font: Horizon's compiled CSS writes "72" as a fixed value (not var(--sapFontFamily)) on the

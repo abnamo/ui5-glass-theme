@@ -1,6 +1,6 @@
 // The compiled themes in OpenUI5 itself: the demo, a plain UI5 app with nothing but the theme
 // (OpenUI5 from SAP's CDN, the themes from themes/UI5/, built by `npm run build:themes`). Needs the network.
-import { test, expect } from "@playwright/test";
+import { test, expect, devices } from "@playwright/test";
 
 const ui5 = (page, fn) => page.evaluate(fn);
 async function open(page, query = "") {
@@ -145,6 +145,71 @@ test("the CSS layer on SAP Horizon has the compiled theme's font: Lato, also whe
 	expect(compiled[0]).toBe("Lato");
 });
 
+// dialogs and popovers (the controls' own too): a nearly opaque fill of their own under a strong blur,
+// not the panels' translucent one; behind a modal dialog the page dimmed and blurred
+const sheet = (page, selector) => page.locator(selector).first().evaluate((e) => {
+	const css = (x) => getComputedStyle(x);
+	const blur = (x) => css(x).backdropFilter && css(x).backdropFilter !== "none" ? css(x).backdropFilter : css(x).webkitBackdropFilter;
+	const section = e.querySelector(":scope > .sapMDialogSection, .sapMPopoverCont");
+	const layer = [...document.querySelectorAll(".sapUiBLy")].find((l) => css(l).visibility !== "hidden" && css(l).display !== "none");
+	return { bg: css(e).backgroundColor, blur: blur(e), section: section && css(section).backgroundColor,
+		layer: layer ? { bg: css(layer).backgroundColor, blur: blur(layer), opacity: css(layer).opacity } : null };
+});
+const alpha = (colour) => Number(colour.match(/^rgba\(.*,\s*([\d.]+)\)$/)?.[1] ?? 1);
+const frosted = (s) => {
+	expect(alpha(s.bg)).toBeGreaterThanOrEqual(.85);
+	expect(s.blur).toContain("blur(40px)");
+	expect(s.section).toBe("rgba(0, 0, 0, 0)");   // the sheet's own fill, not a second translucent one on top
+};
+const openDialog = (page) => page.evaluate(() => new Promise((done) => sap.ui.require(["sap/m/Dialog", "sap/m/Text"], (Dialog, Text) =>
+	new Dialog({ title: "Accept travel", content: new Text({ text: "Accept the travel to Warsaw?" }).addStyleClass("sapUiSmallMargin"), afterOpen: done }).open())));
+
+test("a dialog is a frosted sheet, nearly opaque, over the page dimmed and blurred", async ({ page }) => {
+	await open(page);
+	await openDialog(page);
+	const s = await sheet(page, ".sapMDialog");
+	frosted(s);
+	expect(s.layer.opacity).toBe("1");   // the colour dims, so the blur isn't faded with it
+	expect(s.layer.blur).toContain("blur");
+	expect(alpha(s.layer.bg)).toBeGreaterThan(0);
+});
+
+test("a select's list is the same frost (a popover on a desktop)", async ({ page }) => {
+	await open(page);
+	await page.locator(".sapMSlt").first().click();
+	await page.locator(".sapMSltPicker").first().waitFor();
+	frosted(await sheet(page, ".sapMSltPicker"));
+});
+
+test("the CSS layer on SAP Horizon frosts dialogs the same way", async ({ page }) => {
+	await open(page, "?glass=off");
+	await page.evaluate(async () => {
+		for (const href of ["../ui5-glass-theme.css", "../openui5.css"]) {
+			const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href });
+			document.head.append(link);
+			await new Promise((r) => { link.onload = r; });
+		}
+		document.documentElement.setAttribute("data-ui5-glass-theme", "teal");
+	});
+	await openDialog(page);
+	const s = await sheet(page, ".sapMDialog");
+	frosted(s);
+	expect(s.layer.blur).toContain("blur");
+});
+
+test.describe("on a phone", () => {
+	const { defaultBrowserType, ...phone } = devices["iPhone 13"];
+	test.use(phone);
+	test("a select's list, full screen, is an opaque sheet", async ({ page }) => {
+		await open(page);
+		await page.locator(".sapMSlt").first().tap();
+		await page.locator(".sapMDialog.sapMSltPicker").waitFor();
+		const s = await sheet(page, ".sapMDialog.sapMSltPicker");
+		expect(s.bg).toBe("rgb(255, 255, 255)");   // full screen: opaque, as iOS draws its sheets
+		expect(s.section).toBe("rgba(0, 0, 0, 0)");
+	});
+});
+
 test.describe("dark", () => {
 	test.use({ colorScheme: "dark" });
 	test("abnamo_glass_dark", async ({ page }) => {
@@ -155,5 +220,10 @@ test.describe("dark", () => {
 		readable(s.text);
 		expect(await icons(page)).toContain("loaded");
 		expect((await look(page)).html).toBe("rgb(10, 19, 20)");
+	});
+	test("a dialog in dark: the same frost", async ({ page }) => {
+		await open(page);
+		await openDialog(page);
+		frosted(await sheet(page, ".sapMDialog"));
 	});
 });

@@ -138,8 +138,8 @@ function parameters(t, mode) {
 		sapElement_BorderCornerRadius: ".75rem",
 		sapTile_BorderCornerRadius: "1.25rem",
 		sapPopover_BorderCornerRadius: "1.25rem",
-		// surfaces: page headers, panels and tiles a little translucent over the ground; dialogs,
-		// popovers and fields stay opaque
+		// surfaces: page headers, panels and tiles a little translucent over the ground; fields stay
+		// opaque, dialogs and popovers get a nearly opaque frost of their own (extraCss, sap.m)
 		sapPageHeader_Background: t.surfaceStrong,
 		sapPageFooter_Background: t.surfaceStrong,
 		sapObjectHeader_Background: t.surfaceStrong,
@@ -181,10 +181,13 @@ html:root:root:root {
 	--glass-ground: ${t.ground};
 	--glass-surface: ${t.surface};
 	--glass-surface-strong: ${t.surfaceStrong};
+	--glass-overlay: ${t.overlay};
+	--glass-scrim: ${t.scrim};
 	--glass-edge: ${t.edge};
 	--glass-sheen: ${t.sheen};
 	--glass-shadow: ${t.shadow};
 	--glass-blur: 24px;
+	--glass-overlay-blur: 40px;
 	--glass-radius: 1.25rem;
 	// the page's own backgrounds transparent, so the ground shows through (the LESS parameters keep
 	// the ground colour, which Horizon derives other colours from)
@@ -217,7 +220,7 @@ html .sapUiBody::before {
 }
 @media (prefers-reduced-transparency: reduce) {
 	html:root:root:root {
-		--glass-surface: ${opaque}; --glass-surface-strong: ${opaque};
+		--glass-surface: ${opaque}; --glass-surface-strong: ${opaque}; --glass-overlay: ${opaque};
 		--sapPageHeader_Background: ${opaque}; --sapPageFooter_Background: ${opaque}; --sapObjectHeader_Background: ${opaque};
 		--sapGroup_ContentBackground: ${opaque}; --sapTile_Background: ${opaque};
 	}
@@ -243,8 +246,39 @@ html .sapMPanel, html .sapMGT, html .sapFCard {
 	overflow: hidden;
 }
 html .sapMPageHeader { box-shadow: 0 1px 0 var(--glass-edge); }
+
+// ---------- dialogs and popovers: frosted sheets ----------
+// Horizon paints them with sapGroup_ContentBackground, which the glass makes translucent for panels;
+// they get their own, nearly opaque fill under a strong blur, so their text reads over anything.
+// This includes the controls' own (a Select's or ComboBox's list, full screen on a phone).
+html .sapMDialog:not(.sapMActionSheetDialog):not(.sapMBusyDialog-Light), html .sapMPopover {
+	background: var(--glass-overlay);
+	-webkit-backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
+	backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
+}
+// full screen (a phone's select list, stretched dialogs): opaque, as iOS draws its sheets
+html .sapMDialog.sapMDialogStretched:not(.sapMActionSheetDialog):not(.sapMBusyDialog-Light) {
+	background: ${t.sheet}; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html .sapMDialog:not(.sapMActionSheetDialog):not(.sapMBusyDialog-Light) > .sapMDialogSection,
+html .sapMPopover .sapMPopoverCont { background: transparent; }
+html .sapMDialog .sapMPageBgStandard, html .sapMPopover .sapMPageBgStandard { background-color: transparent; }
+html .sapMDialog.sapMActionSheetDialog > .sapMDialogSection { background-color: var(--glass-overlay); }
+html .sapMPopoverArr::after { background-color: var(--glass-overlay); }
+// behind a modal dialog: the page dimmed and slightly blurred (Horizon: black at 20 % opacity,
+// which would also fade a blur, hence the colour carries the dimming)
+html .sapUiBLy {
+	background-color: var(--glass-scrim);
+	opacity: 1;
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+}
 @media (prefers-reduced-transparency: reduce) {
-	html .sapMPageHeader, html .sapMPageFooter, html .sapMPanel, html .sapMGT, html .sapFCard { -webkit-backdrop-filter: none; backdrop-filter: none; }
+	html .sapMPageHeader, html .sapMPageFooter, html .sapMPanel, html .sapMGT, html .sapFCard,
+	html .sapMDialog, html .sapMPopover, html .sapUiBLy { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	html .sapMDialog:not(.sapMActionSheetDialog):not(.sapMBusyDialog-Light), html .sapMPopover { background: ${opaque}; }
 }
 
 // ---------- segmented buttons, the way Apple draws them ----------

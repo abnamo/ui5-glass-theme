@@ -14,10 +14,13 @@ html:root:root:root {
 	--glass-ground: #f5fbfa;
 	--glass-surface: rgba(255, 255, 255, .7);
 	--glass-surface-strong: rgba(255, 255, 255, .92);
+	--glass-overlay: rgba(255, 255, 255, .86);
+	--glass-scrim: rgba(20, 40, 70, .18);
 	--glass-edge: rgba(255, 255, 255, .8);
 	--glass-sheen: rgba(255, 255, 255, .95);
 	--glass-shadow: 0 1px 2px rgba(20, 40, 70, .06), 0 8px 32px rgba(20, 40, 70, .10);
 	--glass-blur: 24px;
+	--glass-overlay-blur: 40px;
 	--glass-radius: 1.25rem;
 	// the page's own backgrounds transparent, so the ground shows through (the LESS parameters keep
 	// the ground colour, which Horizon derives other colours from)
@@ -50,7 +53,7 @@ html .sapUiBody::before {
 }
 @media (prefers-reduced-transparency: reduce) {
 	html:root:root:root {
-		--glass-surface: #fff; --glass-surface-strong: #fff;
+		--glass-surface: #fff; --glass-surface-strong: #fff; --glass-overlay: #fff;
 		--sapPageHeader_Background: #fff; --sapPageFooter_Background: #fff; --sapObjectHeader_Background: #fff;
 		--sapGroup_ContentBackground: #fff; --sapTile_Background: #fff;
 	}

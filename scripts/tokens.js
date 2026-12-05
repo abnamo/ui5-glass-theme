@@ -11,6 +11,10 @@ export const presets = {
 			accent: "#0a6ed1", accentHover: "#0858ab", accentActive: "#064586", accentText: "#0058b8", onAccent: "#fff",
 			ground: "#eef2f7", ambient1: "#7cc4ff", ambient2: "#b9a6ff", ambient3: "#7ff0d4", ambientStrength: ".75",
 			surface: "rgba(255, 255, 255, .7)", surfaceStrong: "rgba(255, 255, 255, .92)",
+			// dialogs and popovers: nearly opaque under a strong blur, so text reads over anything;
+			// the scrim dims (and slightly blurs) the page behind a modal dialog
+			overlay: "rgba(255, 255, 255, .86)", scrim: "rgba(20, 40, 70, .18)",
+			sheet: "#fff", // a full-screen dialog (a phone's select list): opaque, nothing behind it to see
 			edge: "rgba(255, 255, 255, .8)", sheen: "rgba(255, 255, 255, .95)",
 			shadow: "0 1px 2px rgba(20, 40, 70, .06), 0 8px 32px rgba(20, 40, 70, .10)",
 			shadowHover: "0 2px 4px rgba(20, 40, 70, .08), 0 18px 48px rgba(20, 40, 70, .16)",
@@ -20,6 +24,7 @@ export const presets = {
 			accent: "#1a8cff", accentHover: "#3d9eff", accentActive: "#5cb0ff", accentText: "#6bc0ff",
 			ground: "#0b1016", ambient1: "#0b5cad", ambient2: "#4b2fa6", ambient3: "#087a64", ambientStrength: ".6",
 			surface: "rgba(28, 36, 46, .55)", surfaceStrong: "rgba(24, 31, 40, .82)",
+			overlay: "rgba(26, 33, 42, .9)", scrim: "rgba(0, 0, 0, .45)", sheet: "#1d232a",
 			edge: "rgba(255, 255, 255, .09)", sheen: "rgba(255, 255, 255, .14)",
 			shadow: "0 1px 2px rgba(0, 0, 0, .3), 0 8px 32px rgba(0, 0, 0, .35)",
 			shadowHover: "0 2px 4px rgba(0, 0, 0, .35), 0 18px 48px rgba(0, 0, 0, .5)",
