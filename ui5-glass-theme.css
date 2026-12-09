@@ -271,9 +271,10 @@ html[data-ui5-glass-theme], html[data-ui5-glass-theme] * {
 	scrollbar-width: thin;
 	scrollbar-color: var(--glass-scrollbar) transparent;
 }
-html[data-ui5-glass-theme]::-webkit-scrollbar, html[data-ui5-glass-theme] *::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
-html[data-ui5-glass-theme]::-webkit-scrollbar-track, html[data-ui5-glass-theme] *::-webkit-scrollbar-track { background: transparent; }
-html[data-ui5-glass-theme]::-webkit-scrollbar-corner, html[data-ui5-glass-theme] *::-webkit-scrollbar-corner { background: transparent; }
+/* -webkit-appearance: none makes Safari hand the bar to these rules; without it Safari paints its own track */
+html[data-ui5-glass-theme]::-webkit-scrollbar, html[data-ui5-glass-theme] *::-webkit-scrollbar { -webkit-appearance: none; width: 10px; height: 10px; background: transparent; }
+html[data-ui5-glass-theme]::-webkit-scrollbar-track, html[data-ui5-glass-theme] *::-webkit-scrollbar-track { -webkit-appearance: none; background: transparent; }
+html[data-ui5-glass-theme]::-webkit-scrollbar-corner, html[data-ui5-glass-theme] *::-webkit-scrollbar-corner { -webkit-appearance: none; background: transparent; }
 html[data-ui5-glass-theme]::-webkit-scrollbar-thumb, html[data-ui5-glass-theme] *::-webkit-scrollbar-thumb {
 	background: var(--glass-scrollbar); border: 3px solid transparent; background-clip: content-box; border-radius: 999px;
 }
