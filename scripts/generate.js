@@ -195,8 +195,15 @@ html:root:root:root {
 	--sapShellColor: transparent;
 	--sapShell_Background: transparent;
 	background-color: ${t.ground};
-	// the system's own scrollbars (thin, overlay on macOS), not UI5's classic bar on a grey track
-	scrollbar-color: auto;
+}
+// scrollbars: a thin, soft thumb on no track, the same on every system setting (ui5-glass-theme.css
+// says why; ::-webkit-scrollbar is Safari's, which otherwise draws its classic bar)
+html:root:root:root, html:root:root:root * { scrollbar-width: thin; scrollbar-color: ${t.scrollbar} transparent; }
+html:root:root:root::-webkit-scrollbar, html:root:root:root *::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+html:root:root:root::-webkit-scrollbar-track, html:root:root:root *::-webkit-scrollbar-track,
+html:root:root:root::-webkit-scrollbar-corner, html:root:root:root *::-webkit-scrollbar-corner { background: transparent; }
+html:root:root:root::-webkit-scrollbar-thumb, html:root:root:root *::-webkit-scrollbar-thumb {
+	background: ${t.scrollbar}; border: 3px solid transparent; background-clip: content-box; border-radius: 999px;
 }
 html .sapUiBody, html .sapUiGlobalBackgroundColor, html .sapMShellGlobalInnerBackground { background-color: transparent; }
 
@@ -214,17 +221,9 @@ html .sapUiBody::before {
 	to { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg) scale(1.05); }
 }
 
-// the system settings: no motion; no transparency (opaque surfaces, no ground); no backdrop-filter
+// the system settings: no motion. Reduce transparency is not followed: the look is the same always.
 @media (prefers-reduced-motion: reduce) {
 	html .sapUiBody::before { animation: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-	html:root:root:root {
-		--glass-surface: ${opaque}; --glass-surface-strong: ${opaque}; --glass-overlay: ${opaque};
-		--sapPageHeader_Background: ${opaque}; --sapPageFooter_Background: ${opaque}; --sapObjectHeader_Background: ${opaque};
-		--sapGroup_ContentBackground: ${opaque}; --sapTile_Background: ${opaque};
-	}
-	html .sapUiBody::before { display: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	html:root:root:root {
@@ -272,10 +271,6 @@ html .sapUiBLy {
 	opacity: 1;
 	-webkit-backdrop-filter: blur(6px);
 	backdrop-filter: blur(6px);
-}
-@media (prefers-reduced-transparency: reduce) {
-	html .sapMPageHeader, html .sapMPageFooter, html .sapMPanel, html .sapMGT, html .sapFCard,
-	html .sapMDialog, html .sapMPopover, html .sapUiBLy { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	html .sapMDialog:not(.sapMActionSheetDialog):not(.sapMBusyDialog-Light), html .sapMPopover { background: ${opaque}; }

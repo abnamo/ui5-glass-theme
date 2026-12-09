@@ -60,7 +60,7 @@ test("the theme alone is the whole look: ground, frost and scrollbars, without a
 	expect(l.body).toBe("rgba(0, 0, 0, 0)");
 	expect(l.ground).toContain("radial-gradient");
 	expect(l.panel).toContain("blur");
-	expect(l.scrollbars).toBe("auto");   // the system's own scrollbars, not UI5's grey bar
+	expect(l.scrollbars).toBe("rgba(10, 60, 56, 0.28) rgba(0, 0, 0, 0)");   // the glass thumb on no track, on every system
 });
 
 test("segmented buttons the way Apple draws them: a raised thumb, no outline, a focus halo only from the keyboard", async ({ page }) => {

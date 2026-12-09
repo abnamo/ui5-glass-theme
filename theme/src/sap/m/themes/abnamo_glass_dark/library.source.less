@@ -46,10 +46,6 @@ html .sapUiBLy {
 	-webkit-backdrop-filter: blur(6px);
 	backdrop-filter: blur(6px);
 }
-@media (prefers-reduced-transparency: reduce) {
-	html .sapMPageHeader, html .sapMPageFooter, html .sapMPanel, html .sapMGT, html .sapFCard,
-	html .sapMDialog, html .sapMPopover, html .sapUiBLy { -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	html .sapMDialog:not(.sapMActionSheetDialog):not(.sapMBusyDialog-Light), html .sapMPopover { background: #1d232a; }
 }

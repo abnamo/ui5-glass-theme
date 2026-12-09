@@ -53,9 +53,6 @@ html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapUiBLy {
 	backdrop-filter: blur(6px);
 }
 
-@media (prefers-reduced-transparency: reduce) {
-	html[data-ui5-glass-theme] :is(.sapMPageHeader, .sapMPageFooter, .sapMPanel, .sapMGT, .sapFCard, .sapMDialog, .sapMPopover, .sapUiBLy) { -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog, .sapMPopover) { --glass-overlay: var(--glass-surface-strong); }
 }

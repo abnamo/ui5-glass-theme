@@ -36,7 +36,7 @@ test("teal: its own accent; an unknown name means blue", async ({ page }) => {
 test("the switch: off again restores Horizon and its scrollbars", async ({ page }) => {
 	await open(page, "teal");
 	expect(await page.evaluate(() => document.documentElement.className)).toContain("ui5-content-native-scrollbars");
-	expect(await html(page, "scrollbar-color")).toBe("auto");
+	expect(await html(page, "scrollbar-color")).toBe("rgba(10, 60, 56, 0.28) rgba(0, 0, 0, 0)");
 	await page.evaluate(() => window.ui5GlassTheme.set(null));
 	expect(await page.evaluate(() => window.ui5GlassTheme.get())).toBeNull();
 	expect(await html(page, "--sapBrandColor")).toBe("#0070f2");

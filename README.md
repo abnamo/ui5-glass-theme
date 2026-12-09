@@ -17,8 +17,8 @@ A glass theme for **SAPUI5 / OpenUI5**: frosted surfaces over a soft coloured gr
   - the coloured ground behind the page;
   - frosted glass (`backdrop-filter`) on page headers, panels, tiles and cards;
   - segmented buttons drawn the way Apple draws them;
-  - the system's own scrollbars instead of UI5's grey bar.
-- **System settings:** "reduce transparency" and "reduce motion" turn the glass and the drifting ground off. High contrast stays SAP's own `sap_horizon_hcb` and `sap_horizon_hcw`.
+  - a thin, soft scrollbar instead of UI5's grey bar, the same whatever "show scroll bars" says.
+- **System settings:** "reduce motion" turns the drifting ground off. "Reduce transparency" is not followed, so the branding looks the same on every system. High contrast stays SAP's own `sap_horizon_hcb` and `sap_horizon_hcw`.
 - **Lato** is the theme's font (SIL Open Font License), as 72 is Horizon's.
 - **Colours:** the brand goes into the accent (buttons, links, selection, focus). Semantic colours (error, warning, success) and chart colours stay SAP's.
 

@@ -28,8 +28,15 @@ html:root:root:root {
 	--sapShellColor: transparent;
 	--sapShell_Background: transparent;
 	background-color: #0a1314;
-	// the system's own scrollbars (thin, overlay on macOS), not UI5's classic bar on a grey track
-	scrollbar-color: auto;
+}
+// scrollbars: a thin, soft thumb on no track, the same on every system setting (ui5-glass-theme.css
+// says why; ::-webkit-scrollbar is Safari's, which otherwise draws its classic bar)
+html:root:root:root, html:root:root:root * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .24) transparent; }
+html:root:root:root::-webkit-scrollbar, html:root:root:root *::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+html:root:root:root::-webkit-scrollbar-track, html:root:root:root *::-webkit-scrollbar-track,
+html:root:root:root::-webkit-scrollbar-corner, html:root:root:root *::-webkit-scrollbar-corner { background: transparent; }
+html:root:root:root::-webkit-scrollbar-thumb, html:root:root:root *::-webkit-scrollbar-thumb {
+	background: rgba(255, 255, 255, .24); border: 3px solid transparent; background-clip: content-box; border-radius: 999px;
 }
 html .sapUiBody, html .sapUiGlobalBackgroundColor, html .sapMShellGlobalInnerBackground { background-color: transparent; }
 
@@ -47,17 +54,9 @@ html .sapUiBody::before {
 	to { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg) scale(1.05); }
 }
 
-// the system settings: no motion; no transparency (opaque surfaces, no ground); no backdrop-filter
+// the system settings: no motion. Reduce transparency is not followed: the look is the same always.
 @media (prefers-reduced-motion: reduce) {
 	html .sapUiBody::before { animation: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-	html:root:root:root {
-		--glass-surface: #1d232a; --glass-surface-strong: #1d232a; --glass-overlay: #1d232a;
-		--sapPageHeader_Background: #1d232a; --sapPageFooter_Background: #1d232a; --sapObjectHeader_Background: #1d232a;
-		--sapGroup_ContentBackground: #1d232a; --sapTile_Background: #1d232a;
-	}
-	html .sapUiBody::before { display: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	html:root:root:root {

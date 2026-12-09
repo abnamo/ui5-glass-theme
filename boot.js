@@ -8,7 +8,8 @@
 //     otherwise: sap_horizon or sap_horizon_dark, and the CSS layer recolours it;
 //     high contrast: always sap_horizon_hcb or sap_horizon_hcw, as SAP made them;
 // - sets data-ui5-glass-mode ("light", "dark", "hc") on <html>;
-// - keeps the system's own scrollbars while the glass is on.
+// - tells UI5 not to draw its own scrollbars while the glass is on (the glass styles them, see
+//   ui5-glass-theme.css).
 // Nothing is stored. window.ui5GlassTheme.set("teal" | "blue" | null) turns the glass on or off at
 // any time, through UI5's own Theming.setTheme where a compiled theme applies; remember the choice
 // yourself if you offer a switch.

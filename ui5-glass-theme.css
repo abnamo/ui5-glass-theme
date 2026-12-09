@@ -263,20 +263,25 @@ html[data-ui5-glass-theme] .ui5-glass-strong {
 html[data-ui5-glass-theme] .ui5-glass-strong { background: var(--glass-surface-strong); }
 
 /* ---------- scrollbars ---------- */
-/* UI5 sets scrollbar-color on <html>, which turns the system's thin overlay scrollbars (macOS,
-   Safari, Chromium) into a classic bar. boot.js opts out with the classes UI5 itself checks
-   (sapUiNativeScrollbars, ui5-content-native-scrollbars); this covers the rest. */
-html[data-ui5-glass-theme].sapUiNativeScrollbars,
-html[data-ui5-glass-theme].ui5-content-native-scrollbars { scrollbar-color: auto; }
+/* The same on every system setting: a thin, soft thumb on no track. Standard properties for
+   Chromium and Firefox; ::-webkit-scrollbar for Safari, which otherwise draws its classic bar
+   when "Show scroll bars" is Always. UI5's own scrollbar-color is kept off by boot.js (the
+   sapUiNativeScrollbars classes), so these rules are the only ones. */
+html[data-ui5-glass-theme], html[data-ui5-glass-theme] * {
+	scrollbar-width: thin;
+	scrollbar-color: var(--glass-scrollbar) transparent;
+}
+html[data-ui5-glass-theme]::-webkit-scrollbar, html[data-ui5-glass-theme] *::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+html[data-ui5-glass-theme]::-webkit-scrollbar-track, html[data-ui5-glass-theme] *::-webkit-scrollbar-track { background: transparent; }
+html[data-ui5-glass-theme]::-webkit-scrollbar-corner, html[data-ui5-glass-theme] *::-webkit-scrollbar-corner { background: transparent; }
+html[data-ui5-glass-theme]::-webkit-scrollbar-thumb, html[data-ui5-glass-theme] *::-webkit-scrollbar-thumb {
+	background: var(--glass-scrollbar); border: 3px solid transparent; background-clip: content-box; border-radius: 999px;
+}
 
 /* ---------- respect system settings ---------- */
+/* Reduce transparency is not followed: the glass and the ground look the same on every system. */
 @media (prefers-reduced-motion: reduce) {
 	html[data-ui5-glass-theme] body::before { animation: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-	html[data-ui5-glass-theme] { --glass-surface: #fff; --glass-surface-strong: #fff; --glass-overlay: #fff; }
-	html[data-ui5-glass-theme][data-ui5-glass-mode="dark"] { --glass-surface: #1d232a; --glass-surface-strong: #1d232a; --glass-overlay: #1d232a; }
-	html[data-ui5-glass-theme] body::before { display: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	html[data-ui5-glass-theme] { --glass-surface: rgba(255, 255, 255, .92); --glass-surface-strong: #fff; }
