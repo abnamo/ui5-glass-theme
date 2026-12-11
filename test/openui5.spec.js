@@ -66,7 +66,10 @@ test("the theme alone is the whole look: ground, frost and scrollbars, without a
 test("segmented buttons the way Apple draws them: a raised thumb, no outline, a focus halo only from the keyboard", async ({ page }) => {
 	await open(page);
 	await page.getByText("Teal", { exact: true }).click();   // already selected: focus only
-	const selected = await page.locator(".sapMSegBBtnSel .sapMSegBBtnInner").first().evaluate((e) => ({
+	const thumb = page.locator(".sapMSegBBtnSel .sapMSegBBtnInner").first();
+	// the click's transitions (hover, press) ended: the values at rest, not halfway
+	await thumb.evaluate((e) => Promise.all(e.closest(".sapMSegB").getAnimations({ subtree: true }).map((a) => a.finished)));
+	const selected = await thumb.evaluate((e) => ({
 		bg: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).borderTopColor, shadow: getComputedStyle(e).boxShadow,
 		frame: getComputedStyle(e, "::after").display, focused: e.closest(".sapMSegBBtn") === document.activeElement }));
 	const halo = "0px 0px 0px 3px";
@@ -131,8 +134,10 @@ test("the CSS layer on SAP Horizon has the compiled theme's font: Lato, also whe
 	const fonts = () => page.evaluate(() => ["body", ".sapMLabel", ".sapMSLITitle", ".sapMTitle", ".sapMBtnContent"]
 		.map((s) => getComputedStyle(document.querySelector(s)).fontFamily.split(",")[0].replace(/["']/g, "")));
 	await open(page);
+	await state(page);   // the theme's CSS applied: before it, a button keeps the browser's own font (Arial)
 	const compiled = await fonts();
 	await open(page, "?glass=off");   // sap_horizon, and the CSS layer on top
+	expect((await state(page)).theme).toBe("sap_horizon");   // Horizon's CSS (from the CDN) applied, as above
 	await page.evaluate(async () => {
 		for (const href of ["../fonts/fonts.css", "../ui5-glass-theme.css", "../openui5.css"]) {
 			const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href });
