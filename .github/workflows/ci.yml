@@ -100,6 +100,12 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v7
+      # built with npm's own registry first: UI5 Tooling fetches the OpenUI5 libraries from there
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: npm ci && npm run build:themes
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -113,5 +119,4 @@ jobs:
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
           if npm view "$name@$version" version --registry https://npm.pkg.github.com >/dev/null 2>&1; then echo "$name@$version is on GitHub Packages already"; exit 0; fi
-          npm ci
-          npm publish --registry https://npm.pkg.github.com
+          npm publish --ignore-scripts --registry https://npm.pkg.github.com
