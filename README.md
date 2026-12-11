@@ -1,12 +1,6 @@
 # @abnamo/ui5-glass-theme
 
-A glass theme for **SAPUI5 / OpenUI5**: frosted surfaces over a soft coloured ground, built on SAP Horizon. UI5 themes in two colours, compiled the way SAP builds custom themes: `abnamo_glass` and `abnamo_glass_dark` in teal, `abnamo_glass_blue` and `abnamo_glass_blue_dark` in blue. Teal and blue differ in colour only. An app or a launchpad needs nothing but the theme: no script, no extra stylesheet.
-
-![abnamo_glass](docs/light.png)
-
-| abnamo_glass_dark | abnamo_glass_blue | The same app in SAP Horizon, for comparison |
-|---|---|---|
-| ![abnamo_glass_dark](docs/dark.png) | ![abnamo_glass_blue](docs/blue.png) | ![sap_horizon](docs/horizon.png) |
+A glass theme for **SAPUI5 / OpenUI5**: frosted surfaces over a soft coloured ground, built on SAP Horizon. UI5 themes in two colours, compiled the way SAP builds custom themes: `abnamo_glass` and `abnamo_glass_dark` in teal, `abnamo_glass_blue` and `abnamo_glass_blue_dark` in blue.
 
 **Live demo: [abnamo.github.io/ui5-glass-theme](https://abnamo.github.io/ui5-glass-theme/)** (your system's dark mode applies).
 
@@ -23,7 +17,7 @@ A glass theme for **SAPUI5 / OpenUI5**: frosted surfaces over a soft coloured gr
 - **Colours:** the brand goes into the accent (buttons, links, selection, focus). Semantic colours (error, warning, success) and chart colours stay SAP's.
 
 ## Use it
-
+**NPM: [link](https://www.npmjs.com/package/@abnamo/ui5-glass-theme)**
 ```sh
 npm install @abnamo/ui5-glass-theme
 ```
@@ -88,10 +82,6 @@ html[data-ui5-glass-theme="brand"] {
   --glass-ambient-1: #d4bbff; --glass-ambient-2: #bae6ff; --glass-ambient-3: #ffd6e8;
 }
 ```
-
-## Browser support
-
-The latest Chrome, Edge, Safari and Firefox. The glass needs `backdrop-filter`; where it is missing, the surfaces become opaque instead. Tested with OpenUI5 1.154 and UI5 Web Components 2.
 
 ## Run the demo locally
 
