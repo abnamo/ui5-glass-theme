@@ -63,7 +63,7 @@
     "@ui5/project": "4.1.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   },
   "publishConfig": {
     "access": "public"
