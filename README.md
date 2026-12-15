@@ -55,7 +55,7 @@ UI5 Web Components load a custom theme themselves, in the format UI Theme Design
 <script data-ui5-config type="application/json">{ "theme": "abnamo_glass", "themeRoot": "/resources/" }</script>
 ```
 
-or in the URL, `?sap-ui-theme=abnamo_glass_dark@/resources/`. At runtime: `setTheme` from `@ui5/webcomponents-base/dist/config/Theme.js`. The components take their own styles from the SAP theme the glass extends (`sap_horizon`, `sap_horizon_dark`), so import their theme assets as for any theme but `sap_horizon`: `import "@ui5/webcomponents/dist/Assets.js"` (or `Assets-fetch.js` without a bundler). A theme root on another origin also needs `<meta name="sap-allowed-theme-origins" content="https://…">`. Parameters can't draw the coloured ground or the frost; for those, add the CSS layer (below).
+or in the URL, `?sap-ui-theme=abnamo_glass_dark@/resources/`. At runtime: `setTheme` from `@ui5/webcomponents-base/dist/config/Theme.js`. The components take their own styles from the SAP theme the glass extends (`sap_horizon`, `sap_horizon_dark`), so import their theme assets as for any theme but `sap_horizon`: `import "@ui5/webcomponents/dist/Assets.js"` (or `Assets-fetch.js` without a bundler). A theme root on another origin also needs `<meta name="sap-allowed-theme-origins" content="https://…">`. Parameters can't carry a blur: for the frost of their popovers and dialogs (a menu, a select's list, the suggestions), import `@abnamo/ui5-glass-theme/webcomponents.js` once next to the components; it adds it inside them with their API for custom styles (`addCustomCSS`). For the coloured ground behind the page, add the CSS layer (below).
 
 ### In a launchpad
 
@@ -78,7 +78,7 @@ What parameters can't express (the coloured ground behind the page, the frost on
 
 | File | For |
 |---|---|
-| `ui5-glass-theme.css` | The look as CSS: it sets Horizon's `--sap…` parameters and adds the ground, the glass material (`class="ui5-glass"`) and the scrollbars. On with `<html data-ui5-glass-theme="teal">` (or `"blue"`); without the attribute nothing applies. |
+| `ui5-glass-theme.css` | The look as CSS: it sets Horizon's `--sap…` parameters and adds the ground, the glass material (`class="ui5-glass"` for panels, `"ui5-glass-overlay"` for your own menus and popovers) and the scrollbars. On with `<html data-ui5-glass-theme="teal">` (or `"blue"`); without the attribute nothing applies. |
 | `fonts/fonts.css` | Lato |
 | `openui5.css` | Only for a UI5 app that uses the CSS layer instead of the compiled theme |
 

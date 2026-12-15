@@ -21,11 +21,13 @@
     "./fonts/*": "./fonts/*",
     "./package.json": "./package.json",
     "./resources/*": "./resources/*",
-    "./theme/*": "./theme/*"
+    "./theme/*": "./theme/*",
+    "./webcomponents.js": "./webcomponents.js"
   },
   "files": [
     "ui5-glass-theme.css",
     "openui5.css",
+    "webcomponents.js",
     "fonts/",
     "resources/",
     "theme/ui5.yaml",
@@ -68,5 +70,13 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "peerDependencies": {
+    "@ui5/webcomponents-base": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@ui5/webcomponents-base": {
+      "optional": true
+    }
   }
 }

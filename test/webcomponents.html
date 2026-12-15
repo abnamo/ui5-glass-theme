@@ -20,7 +20,8 @@
 		"@ui5/webcomponents-localization/": "/node_modules/@ui5/webcomponents-localization/",
 		"lit-html": "/node_modules/lit-html/lit-html.js",
 		"lit-html/": "/node_modules/lit-html/",
-		"@lit-labs/ssr-dom-shim": "/node_modules/@lit-labs/ssr-dom-shim/index.js"
+		"@lit-labs/ssr-dom-shim": "/node_modules/@lit-labs/ssr-dom-shim/index.js",
+		"@abnamo/ui5-glass-theme/webcomponents.js": "/webcomponents.js"
 	}
 }
 </script>
@@ -30,6 +31,8 @@
 	import "@ui5/webcomponents/dist/Assets-fetch.js";
 	import "@ui5/webcomponents/dist/Button.js";
 	import "@ui5/webcomponents/dist/Popover.js";
+	// the frost of popovers and dialogs, which parameters can't carry
+	import "@abnamo/ui5-glass-theme/webcomponents.js";
 	import { attachThemeLoaded } from "@ui5/webcomponents-base/dist/Theming.js";
 	// for the test: the theme UI5 Web Components applied (module scripts run before the page's load event)
 	window.themeLoaded = new Promise((done) => attachThemeLoaded(done));
