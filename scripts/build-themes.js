@@ -1,9 +1,9 @@
 // Builds the UI5 theme library (theme/) with UI5 Tooling and puts what a browser loads into
-// themes/UI5/ – SAP's layout for a theme root:
-//   theme roots:  data-sap-ui-theme-roots='{"abnamo_glass": "<url>/themes/UI5/", ...}'
-//   or the URL:   ?sap-theme=abnamo_glass@<url>/themes   (UI5 appends "UI5/" itself)
+// resources/, in the layout of UI5's own resources: a host serves it at the same /resources as
+// OpenUI5 or SAPUI5 (sap/m/themes/abnamo_glass/library.css next to sap/m/themes/sap_horizon/), and an
+// app selects the theme like any SAP theme, with data-sap-ui-theme or Theming.setTheme. No theme root.
 // Per library and theme: library.css, library-RTL.css, library-parameters.json; the core theme also
-// .theming, Lato and SAP's fonts (below). Runs before every `npm pack`/`npm publish` (prepack); themes/ is not committed.
+// .theming, Lato and SAP's fonts (below). Runs before every `npm pack`/`npm publish` (prepack); resources/ is not committed.
 import { spawnSync } from "node:child_process";
 import { cp, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -13,27 +13,25 @@ import { ui5Themes } from "./tokens.js";
 
 const root = join(import.meta.dirname, "..");
 const ui5 = join(dirname(createRequire(join(root, "package.json")).resolve("@ui5/cli/package.json")), "bin/ui5.cjs");
-const out = join(root, "themes/UI5");
+const out = join(root, "resources");
 const temp = await mkdtemp(join(tmpdir(), "ui5-glass-theme-"));
 try {
 	const result = spawnSync(process.execPath, [ui5, "build", "--config", join(root, "theme/ui5.yaml"), "--dest", temp, "--clean-dest"],
 		{ cwd: root, stdio: ["ignore", "ignore", "inherit"] });
 	if (result.status) process.exit(result.status);
-	await rm(join(root, "themes"), { recursive: true, force: true });
+	await rm(out, { recursive: true, force: true });
 	await cp(join(temp, "resources"), out, {
 		recursive: true,
 		filter: (src) => !/\.less$/.test(src) && !/\/themes\/[^/]+\/fonts\/fonts\.css$/.test(src)
 	});
 	await horizonFonts();
-	await cp(join(root, "LICENSE"), join(root, "themes/LICENSE"));
-	await cp(join(root, "NOTICE"), join(root, "themes/NOTICE"));
 } finally {
 	await rm(temp, { recursive: true, force: true });
 }
 // Horizon declares its fonts (the SAP icons, 72) next to its own CSS, so the compiled CSS points at
-// ../sap_horizon/fonts/ and ../sap_horizon_dark/fonts/, which a separate theme root doesn't have.
-// Like SAP's own derived themes, the theme brings a copy (OpenUI5, Apache-2.0): into the core theme's
-// fonts/, and every compiled CSS file (and the parameters) points there.
+// ../sap_horizon/fonts/ and ../sap_horizon_dark/fonts/. A host's resources need not have sap_horizon_dark
+// (@abnamo/openui5 has only sap_horizon), so the theme brings a copy (OpenUI5, Apache-2.0): into the core
+// theme's fonts/, and every compiled CSS file (and the parameters) points there.
 async function horizonFonts() {
 	// where UI5 Tooling keeps Horizon (the version theme/ui5.yaml names), from its own project graph
 	const { graphFromPackageDependencies } = await import("@ui5/project/graph");
@@ -53,4 +51,4 @@ async function horizonFonts() {
 	}
 }
 
-console.log(`✓ themes/UI5/ (${ui5Themes.map((t) => t.id).join(", ")})`);
+console.log(`✓ resources/ (${ui5Themes.map((t) => t.id).join(", ")})`);

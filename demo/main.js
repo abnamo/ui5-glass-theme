@@ -1,16 +1,20 @@
 // The demo: common sap.m controls, and a switch between the glass themes (teal, blue) and SAP
-// Horizon, through UI5's own Theming API.
+// Horizon, through UI5's own Theming API. The system's dark mode picks the glass's _dark variant, also
+// when it changes while the page is open (Horizon stays sap_horizon: @abnamo/openui5 has no sap_horizon_dark).
 sap.ui.define(["sap/ui/core/mvc/XMLView", "sap/ui/core/mvc/Controller", "sap/ui/core/Theming"], async (XMLView, Controller, Theming) => {
 	"use strict";
 	const THEMES = { teal: "abnamo_glass", blue: "abnamo_glass_blue", horizon: "sap_horizon" };
+	const darkMode = matchMedia("(prefers-color-scheme: dark)");
+	const variant = (theme) => theme.startsWith("abnamo_glass") && darkMode.matches ? `${theme}_dark` : theme;
+	const light = () => Theming.getTheme().replace(/_dark$/, "");
+	Theming.setTheme(variant(light()));
+	darkMode.addEventListener("change", () => Theming.setTheme(variant(light())));
 	const Main = Controller.extend("demo.Main", {
 		onInit() {
-			const light = Theming.getTheme().replace(/_dark$/, "");
-			this.byId("glass").setSelectedKey(Object.keys(THEMES).find((key) => THEMES[key] === light));
+			this.byId("glass").setSelectedKey(Object.keys(THEMES).find((key) => THEMES[key] === light()));
 		},
 		onGlass(event) {
-			const dark = Theming.getTheme().endsWith("_dark");
-			Theming.setTheme(THEMES[event.getParameter("item").getKey()] + (dark ? "_dark" : ""));
+			Theming.setTheme(variant(THEMES[event.getParameter("item").getKey()]));
 		}
 	});
 	const view = await XMLView.create({
