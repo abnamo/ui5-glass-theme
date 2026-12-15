@@ -20,7 +20,7 @@ const css = [
 	"/* light: blue, the default, and teal */",
 	block("html[data-ui5-glass-theme]", presets.blue.light),
 	block('html[data-ui5-glass-theme="teal"]', presets.teal.light),
-	"/* dark: the system setting without boot.js, else the mode */",
+	"/* dark: the system setting, unless the app sets data-ui5-glass-mode */",
 	"@media (prefers-color-scheme: dark) {",
 	block("html[data-ui5-glass-theme]:not([data-ui5-glass-mode])", presets.blue.dark, "\t"),
 	block('html[data-ui5-glass-theme="teal"]:not([data-ui5-glass-mode])', presets.teal.dark, "\t"),

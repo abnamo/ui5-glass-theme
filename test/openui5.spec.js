@@ -1,5 +1,6 @@
-// The compiled themes in OpenUI5 itself: the demo, a plain UI5 app with nothing but the theme
-// (OpenUI5 from SAP's CDN, the themes from themes/UI5/, built by `npm run build:themes`). Needs the network.
+// The compiled themes in OpenUI5 itself: the demo, a plain UI5 app with nothing but the theme. One
+// resources root, as a host serves it (test/serve.js): OpenUI5 from @abnamo/openui5 and the themes from
+// resources/ (`npm run build:themes`). No theme root, no CDN.
 import { test, expect, devices } from "@playwright/test";
 
 const ui5 = (page, fn) => page.evaluate(fn);
@@ -41,20 +42,34 @@ const look = (page) => page.evaluate(() => {
 		panel: css(document.querySelector(".sapMPanel")).backdropFilter };
 });
 
-test("abnamo_glass: UI5's own theme, its parameters teal, its CSS from the theme root", async ({ page }) => {
+test("abnamo_glass: UI5's own theme, its parameters teal, its CSS from the resources next to OpenUI5's", async ({ page }) => {
 	await open(page);
 	const s = await state(page);
 	expect(s.theme).toBe("abnamo_glass");
 	expect(s.brand).toBe("#0e8f86");
 	readable(s.text);
 	expect(await icons(page)).toContain("loaded");
-	expect(s.css.some((p) => p.endsWith("/themes/UI5/sap/m/themes/abnamo_glass/library.css"))).toBe(true);
+	expect(s.css.some((p) => p === "/resources/sap/m/themes/abnamo_glass/library.css")).toBe(true);
 	expect(await page.locator("body").evaluate((b) => getComputedStyle(b).fontFamily)).toContain("Lato");
+});
+
+// a library theme without a theme root: UI5 neither asks for a theming service's version information
+// ("UI5 theming lifecycle requires valid version information…", sap.ui.core.theming.ThemeManager) nor
+// falls back to Horizon ("Custom theme … could not be loaded … Falling back to its base theme"). Only
+// what concerns the theme: OpenUI5's own unrelated messages (ResizeHandler's unload listener, which
+// Chromium's permissions policy reports as an error) are not this test's subject.
+test("UI5 applies the theme without a theming error or a fallback", async ({ page }) => {
+	const logged = [];
+	page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && /them(e|ing)/i.test(m.text())) logged.push(`${m.type()}: ${m.text()}`); });
+	page.on("pageerror", (e) => logged.push(`pageerror: ${e.message}`));
+	await open(page);
+	expect((await state(page)).theme).toBe("abnamo_glass");
+	expect(logged).toEqual([]);
 });
 
 test("the theme alone is the whole look: ground, frost and scrollbars, without any other stylesheet or script", async ({ page }) => {
 	await open(page);
-	expect(await page.locator("link[rel=stylesheet]:not([id^='sap-ui-theme-']), script[src*='boot.js']").count()).toBe(0);
+	expect(await page.locator("link[rel=stylesheet]:not([id^='sap-ui-theme-']), script[src*='ui5-glass-theme']").count()).toBe(0);
 	const l = await look(page);
 	expect(l.html).toBe("rgb(245, 251, 250)");   // the ground
 	expect(l.body).toBe("rgba(0, 0, 0, 0)");
@@ -82,12 +97,16 @@ test("segmented buttons the way Apple draws them: a raised thumb, no outline, a 
 	for (const label of await page.locator(".sapMSegBBtnInner").all()) {   // every label in full
 		expect(await label.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
 	}
-	await page.keyboard.press("ArrowRight");   // from the keyboard: the halo (it fades in)
-	await expect.poll(() => page.locator(".sapMSegBBtn:focus .sapMSegBBtnInner").evaluate((e) => getComputedStyle(e).boxShadow)).toContain(halo);
+	await page.keyboard.press("ArrowRight");   // from the keyboard: the halo (it fades in, .2s)
+	// read at rest, its fade-in ended: while a transition runs, WebKit's getComputedStyle keeps returning its first
+	// frame until a rendering update drops the finished transition, which a headless page may never get
+	expect(await page.locator(".sapMSegBBtn:focus .sapMSegBBtnInner").evaluate((e) => {
+		e.style.transition = "none";
+		return getComputedStyle(e).boxShadow;
+	})).toContain(halo);
 });
 
 test("the switch goes through Theming.setTheme: to sap_horizon, the glass gone; back to abnamo_glass", async ({ page }) => {
-	test.setTimeout(90_000);   // Horizon's CSS comes from the CDN, library by library
 	await open(page);
 	await page.getByText("SAP Horizon", { exact: true }).click();
 	await expect.poll(async () => (await state(page)).theme).toBe("sap_horizon");
@@ -119,7 +138,7 @@ const shape = (page) => page.evaluate(() => {
 test("blue is abnamo_glass_blue: identical to teal but for the colours", async ({ page }) => {
 	await open(page);
 	const teal = await shape(page);
-	await open(page, "?glass=blue");
+	await open(page, "?sap-ui-theme=abnamo_glass_blue");   // UI5's own URL parameter
 	const s = await state(page);
 	expect(s.theme).toBe("abnamo_glass_blue");
 	expect(s.brand).toBe("#0a6ed1");
@@ -136,8 +155,8 @@ test("the CSS layer on SAP Horizon has the compiled theme's font: Lato, also whe
 	await open(page);
 	await state(page);   // the theme's CSS applied: before it, a button keeps the browser's own font (Arial)
 	const compiled = await fonts();
-	await open(page, "?glass=off");   // sap_horizon, and the CSS layer on top
-	expect((await state(page)).theme).toBe("sap_horizon");   // Horizon's CSS (from the CDN) applied, as above
+	await open(page, "?sap-ui-theme=sap_horizon");   // sap_horizon, and the CSS layer on top
+	expect((await state(page)).theme).toBe("sap_horizon");   // Horizon's CSS applied, as above
 	await page.evaluate(async () => {
 		for (const href of ["../fonts/fonts.css", "../ui5-glass-theme.css", "../openui5.css"]) {
 			const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href });
@@ -187,7 +206,7 @@ test("a select's list is the same frost (a popover on a desktop)", async ({ page
 });
 
 test("the CSS layer on SAP Horizon frosts dialogs the same way", async ({ page }) => {
-	await open(page, "?glass=off");
+	await open(page, "?sap-ui-theme=sap_horizon");
 	await page.evaluate(async () => {
 		for (const href of ["../ui5-glass-theme.css", "../openui5.css"]) {
 			const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href });

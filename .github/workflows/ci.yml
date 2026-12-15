@@ -24,8 +24,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
-      # the compiled UI5 themes (UI5 Tooling, OpenUI5 from npm); the tests load them with OpenUI5
-      - run: npm run build:themes
+      # pretest compiles the UI5 themes into resources/ (UI5 Tooling, OpenUI5 from npm); the tests load them with OpenUI5
       - run: npm test
       # the package holds what it should, and nothing else
       - run: npm pack --dry-run

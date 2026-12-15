@@ -6,7 +6,7 @@ A glass theme for **SAPUI5 / OpenUI5**: frosted surfaces over a soft coloured gr
 
 ## What's in it
 
-- **`themes/UI5/`**: the compiled themes for 11 libraries (sap.m, sap.f, sap.ui.core, sap.ui.layout, sap.ui.table, sap.uxap, sap.ui.mdc and more): `library.css`, `library-RTL.css`, `library-parameters.json`, and the fonts. UI5 loads them like any SAP theme, so `Theming.setTheme`, `Parameters.get` and theme parameters in your own CSS all work.
+- **`resources/`**: the compiled themes for 11 libraries (sap.m, sap.f, sap.ui.core, sap.ui.layout, sap.ui.table, sap.uxap, sap.ui.mdc and more), in the layout of UI5's own resources: `sap/m/themes/abnamo_glass/library.css` next to where SAP's `sap/m/themes/sap_horizon/` is. Per library and theme `library.css`, `library-RTL.css`, `library-parameters.json`, and the fonts. UI5 loads them like any SAP theme, so `Theming.setTheme`, `Parameters.get` and theme parameters in your own CSS all work.
 - **How they are built:** the light themes extend `sap_horizon`, the dark ones `sap_horizon_dark`. Per library, a `library.source.less` imports Horizon's and sets the parameters of SAP's Theming Base Content again (brand colour, buttons, links, fields, radii, surfaces, font), so everything Horizon derives from them follows. On top comes custom CSS, as in a Theme Designer theme, for what parameters can't say:
   - the coloured ground behind the page;
   - frosted glass (`backdrop-filter`) on page headers, panels, tiles and cards;
@@ -22,27 +22,44 @@ A glass theme for **SAPUI5 / OpenUI5**: frosted surfaces over a soft coloured gr
 npm install @abnamo/ui5-glass-theme
 ```
 
-Serve `themes/UI5/` from the package at some URL; below that's `/ui5-glass-theme/themes/UI5/`.
-
 ### In a UI5 app
+
+The themes are a theme library like SAP's own. Serve the package's `resources/` at the same `/resources/` as OpenUI5 or SAPUI5 (both folders under one URL: a request the theme doesn't have goes to UI5's), and name the theme:
 
 ```html
 <script id="sap-ui-bootstrap" src="resources/sap-ui-core.js"
-  data-sap-ui-theme="abnamo_glass"
-  data-sap-ui-theme-roots='{"abnamo_glass": "/ui5-glass-theme/themes/UI5/", "abnamo_glass_dark": "/ui5-glass-theme/themes/UI5/"}'>
+  data-sap-ui-theme="abnamo_glass">
 </script>
+```
+
+No theme root, no stylesheet, no script: `?sap-ui-theme=abnamo_glass_dark` in the URL works as for any SAP theme. Switch at runtime with UI5's own API, for example to follow the system's dark mode:
+
+```js
+sap.ui.require(["sap/ui/core/Theming"], (Theming) => {
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const apply = () => Theming.setTheme(dark.matches ? "abnamo_glass_dark" : "abnamo_glass");
+  apply();
+  dark.addEventListener("change", apply);
+});
 ```
 
 For blue, the same with `abnamo_glass_blue` and `abnamo_glass_blue_dark`.
 
-Or copy `themes/UI5/sap/` into your app's `resources/`; then no theme root is needed.
+Why not a theme root (`data-sap-ui-theme-roots`)? UI5 treats a custom theme with a theme root as one from a theming service and logs "UI5 theming lifecycle requires valid version information when a theming service is active" on every start, before its version information has loaded.
+
+### With UI5 Web Components
+
+UI5 Web Components load a custom theme themselves, in the format UI Theme Designer exports. The package has one per theme in `resources/UI5/Base/baseLib/<theme>/css_variables.css`, with the same parameters as the UI5 themes. Name the theme and its theme root in their configuration:
+
+```html
+<script data-ui5-config type="application/json">{ "theme": "abnamo_glass", "themeRoot": "/resources/" }</script>
+```
+
+or in the URL, `?sap-ui-theme=abnamo_glass_dark@/resources/`. At runtime: `setTheme` from `@ui5/webcomponents-base/dist/config/Theme.js`. The components take their own styles from the SAP theme the glass extends (`sap_horizon`, `sap_horizon_dark`), so import their theme assets as for any theme but `sap_horizon`: `import "@ui5/webcomponents/dist/Assets.js"` (or `Assets-fetch.js` without a bundler). A theme root on another origin also needs `<meta name="sap-allowed-theme-origins" content="https://…">`. Parameters can't draw the coloured ground or the frost; for those, add the CSS layer (below).
 
 ### In a launchpad
 
-The launchpad loads the theme the same way. You don't add code to it, only a theme root:
-
-- **To try it**, add `?sap-theme=abnamo_glass@/ui5-glass-theme/themes` to the launchpad's URL. UI5 adds `UI5/` itself.
-- **For your users**, deploy `themes/UI5/` where the launchpad can reach it, for example as a static app. Then make the themes available in your platform's theme settings, with that URL as the theme root. Each user can then pick light or dark like any SAP theme.
+A launchpad's own resources can't be extended, so there a custom theme comes from the platform's theming service, as SAP intends for custom themes: deploy the package's `resources/` where the launchpad can reach it, for example as a static app, and make the themes available in your platform's theme settings with that URL as the theme root. Each user can then pick light or dark like any SAP theme.
 
 So far the themes have been tested in standalone UI5 apps, not yet in an SAP launchpad. Reports are welcome.
 
@@ -52,22 +69,23 @@ Fork the repo and change the colours in `scripts/tokens.js`, and the theme IDs i
 
 ```sh
 npm run generate       # the LESS sources into theme/src/
-npm run build:themes   # UI5 Tooling compiles them into themes/UI5/
+npm run build:themes   # UI5 Tooling compiles them into resources/
 ```
 
 ## For pages outside UI5: the CSS layer
 
-UI5 Web Components and plain web pages can't load a compiled UI5 theme. For them, the package has the same look as CSS variables over Horizon. A UI5 app doesn't need this.
+What parameters can't express (the coloured ground behind the page, the frost on surfaces), and the look on plain web pages, comes as a stylesheet over Horizon. A UI5 app with the compiled theme doesn't need this. No script: the system's dark mode and high contrast apply through media queries.
 
 | File | For |
 |---|---|
 | `ui5-glass-theme.css` | The look as CSS: it sets Horizon's `--sap…` parameters and adds the ground, the glass material (`class="ui5-glass"`) and the scrollbars. On with `<html data-ui5-glass-theme="teal">` (or `"blue"`); without the attribute nothing applies. |
 | `fonts/fonts.css` | Lato |
 | `openui5.css` | Only for a UI5 app that uses the CSS layer instead of the compiled theme |
-| `boot.js` | Optional, for a standalone page: picks light, dark or high contrast from the system settings before UI5 starts, and offers a switch (`ui5GlassTheme.set("teal" \| null)`). It stores nothing. |
+
+`class="sapUiNativeScrollbars ui5-content-native-scrollbars"` on `<html>` turns UI5's own scrollbars off, so the glass draws them. To force light or dark regardless of the system, add `data-ui5-glass-mode="light"` or `"dark"`.
 
 ```html
-<html data-ui5-glass-theme="teal">
+<html data-ui5-glass-theme="teal" class="sapUiNativeScrollbars ui5-content-native-scrollbars">
 <head>
   <link rel="stylesheet" href="ui5-glass-theme/fonts/fonts.css">
   <link rel="stylesheet" href="ui5-glass-theme/ui5-glass-theme.css">
@@ -87,7 +105,7 @@ html[data-ui5-glass-theme="brand"] {
 
 ```sh
 npm run build:themes
-npm run demo   # http://localhost:4300/demo/  (OpenUI5 from SAP's CDN)
+npm run demo   # http://localhost:4300/demo/  (OpenUI5 from @abnamo/openui5, the themes in the same /resources/)
 ```
 
 ## Who makes it
@@ -98,6 +116,6 @@ npm run demo   # http://localhost:4300/demo/  (OpenUI5 from SAP's CDN)
 
 Apache-2.0 (LICENSE). Lato: SIL Open Font License 1.1 (`fonts/OFL.txt`).
 
-The compiled themes in `themes/UI5/` contain SAP Horizon's CSS and fonts (72, SAP icons) from OpenUI5, (c) SAP SE or an SAP affiliate company, Apache-2.0. See NOTICE.
+The compiled themes in `resources/` contain SAP Horizon's CSS and fonts (72, SAP icons) from OpenUI5, (c) SAP SE or an SAP affiliate company, Apache-2.0. See NOTICE.
 
 SAP, SAPUI5 and SAP Fiori are trademarks or registered trademarks of SAP SE in Germany and other countries. OpenUI5 and UI5 Web Components are open source under the Apache License 2.0. This project is independent and is not affiliated with, endorsed by or a partner of SAP SE.
