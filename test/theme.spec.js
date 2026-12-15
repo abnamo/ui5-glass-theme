@@ -49,6 +49,12 @@ test("the switch: off again restores Horizon and its scrollbars", async ({ page 
 	expect(await html(page, "scrollbar-color")).toBe("rgb(123, 145, 168) rgb(255, 255, 255)");
 });
 
+test("a menu or popover of your own: ui5-glass-overlay, the popovers' frost", async ({ page }) => {
+	await open(page, "teal");
+	expect(await css(page, "#overlay", "background-color")).toBe("rgba(255, 255, 255, 0.86)");
+	expect(await css(page, "#overlay", "backdrop-filter")).toBe("blur(40px) saturate(1.8)");
+});
+
 test.describe("dark", () => {
 	test.use({ colorScheme: "dark" });
 	test("the system setting gives the dark tokens, no script needed", async ({ page }) => {

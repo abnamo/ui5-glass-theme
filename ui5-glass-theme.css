@@ -271,6 +271,16 @@ html[data-ui5-glass-theme] .ui5-glass-strong {
 	box-shadow: inset 0 1px 0 var(--glass-sheen), var(--glass-shadow);
 }
 html[data-ui5-glass-theme] .ui5-glass-strong { background: var(--glass-surface-strong); }
+/* menus, popovers, sheets of your own: the frost UI5's dialogs and popovers get from the compiled theme, and
+   UI5 Web Components' from webcomponents.js (a nearly opaque fill under a strong blur) */
+html[data-ui5-glass-theme] .ui5-glass-overlay {
+	background: var(--glass-overlay);
+	-webkit-backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
+	backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
+	border: 1px solid var(--glass-edge);
+	border-radius: var(--glass-radius-control);
+	box-shadow: inset 0 1px 0 var(--glass-sheen), var(--glass-shadow);
+}
 
 /* ---------- scrollbars ---------- */
 /* The same on every system setting: a thin, soft thumb on no track. Standard properties for

@@ -1,6 +1,6 @@
 {
   "name": "@abnamo/ui5-glass-theme",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A glass theme for SAPUI5/OpenUI5 apps and UI5 Web Components: frosted surfaces over a soft coloured ground, on top of SAP Horizon. The UI5 themes abnamo_glass and abnamo_glass_dark, and a CSS layer; light, dark, high contrast, switchable at runtime.",
   "homepage": "https://github.com/abnamo/ui5-glass-theme#readme",
   "repository": {
@@ -21,11 +21,13 @@
     "./fonts/*": "./fonts/*",
     "./package.json": "./package.json",
     "./resources/*": "./resources/*",
-    "./theme/*": "./theme/*"
+    "./theme/*": "./theme/*",
+    "./webcomponents.js": "./webcomponents.js"
   },
   "files": [
     "ui5-glass-theme.css",
     "openui5.css",
+    "webcomponents.js",
     "fonts/",
     "resources/",
     "theme/ui5.yaml",
@@ -68,5 +70,13 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "peerDependencies": {
+    "@ui5/webcomponents-base": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@ui5/webcomponents-base": {
+      "optional": true
+    }
   }
 }

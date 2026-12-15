@@ -31,6 +31,23 @@ test("abnamo_glass: the component takes the glass's parameters, from /resources/
 	expect(s.logged).toEqual([]);
 });
 
+// a popover (and a dialog, a menu's sheet on a phone) frosted as the glass draws UI5's: a nearly opaque fill
+// under a strong blur (webcomponents.js, inside the component)
+const sheet = (page) => page.evaluate(() => new Promise((done) => {
+	const popover = document.querySelector("#sheet");
+	popover.addEventListener("open", () => {
+		const css = getComputedStyle(popover);
+		done({ bg: css.backgroundColor, blur: css.backdropFilter && css.backdropFilter !== "none" ? css.backdropFilter : css.webkitBackdropFilter });
+	}, { once: true });
+	popover.open = true;
+}));
+test("a popover is frosted, light and dark", async ({ page }) => {
+	await open(page);
+	expect(await sheet(page)).toEqual({ bg: "rgba(255, 255, 255, 0.86)", blur: "blur(40px) saturate(1.8)" });
+	await open(page, "?sap-ui-theme=abnamo_glass_dark@/resources/");
+	expect(await sheet(page)).toEqual({ bg: "rgba(26, 33, 42, 0.9)", blur: "blur(40px) saturate(1.8)" });
+});
+
 test("abnamo_glass_dark from UI5's URL parameter", async ({ page }) => {
 	const s = await open(page, "?sap-ui-theme=abnamo_glass_dark@/resources/");
 	expect(s.theme).toBe("abnamo_glass_dark");
