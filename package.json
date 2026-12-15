@@ -18,7 +18,6 @@
     ".": "./ui5-glass-theme.css",
     "./ui5-glass-theme.css": "./ui5-glass-theme.css",
     "./openui5.css": "./openui5.css",
-    "./boot.js": "./boot.js",
     "./fonts/*": "./fonts/*",
     "./package.json": "./package.json",
     "./resources/*": "./resources/*",
@@ -27,7 +26,6 @@
   "files": [
     "ui5-glass-theme.css",
     "openui5.css",
-    "boot.js",
     "fonts/",
     "resources/",
     "theme/ui5.yaml",

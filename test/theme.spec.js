@@ -4,9 +4,16 @@ import { test, expect } from "@playwright/test";
 
 const css = (page, selector, property) => page.locator(selector).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p).trim(), property);
 const html = (page, property) => css(page, "html", property);
+// the glass on, as a page writes it in its markup: the attribute, and UI5's own scrollbars off
+const glass = (page, preset) => page.evaluate((p) => {
+	const root = document.documentElement;
+	if (p) root.setAttribute("data-ui5-glass-theme", p);
+	else root.removeAttribute("data-ui5-glass-theme");
+	for (const c of ["sapUiNativeScrollbars", "ui5-content-native-scrollbars"]) root.classList.toggle(c, !!p);
+}, preset);
 async function open(page, preset) {
 	await page.goto("/test/page.html");
-	if (preset) await page.evaluate((p) => window.ui5GlassTheme.set(p), preset);
+	if (preset) await glass(page, preset);
 }
 
 test("off: without the attribute, Horizon stays as it is", async ({ page }) => {
@@ -29,7 +36,7 @@ test("blue: the accent reaches Horizon, the page is transparent over the ground"
 test("teal: its own accent; an unknown name means blue", async ({ page }) => {
 	await open(page, "teal");
 	expect(await html(page, "--glass-accent")).toBe("#0e8f86");
-	await page.evaluate(() => window.ui5GlassTheme.set("whatever"));
+	await glass(page, "whatever");
 	expect(await html(page, "--glass-accent")).toBe("#0a6ed1");
 });
 
@@ -37,33 +44,31 @@ test("the switch: off again restores Horizon and its scrollbars", async ({ page 
 	await open(page, "teal");
 	expect(await page.evaluate(() => document.documentElement.className)).toContain("ui5-content-native-scrollbars");
 	expect(await html(page, "scrollbar-color")).toBe("rgba(10, 60, 56, 0.28) rgba(0, 0, 0, 0)");
-	await page.evaluate(() => window.ui5GlassTheme.set(null));
-	expect(await page.evaluate(() => window.ui5GlassTheme.get())).toBeNull();
+	await glass(page, null);
 	expect(await html(page, "--sapBrandColor")).toBe("#0070f2");
 	expect(await html(page, "scrollbar-color")).toBe("rgb(123, 145, 168) rgb(255, 255, 255)");
 });
 
 test.describe("dark", () => {
 	test.use({ colorScheme: "dark" });
-	test("boot.js picks sap_horizon_dark for UI5 and the dark tokens", async ({ page }) => {
+	test("the system setting gives the dark tokens, no script needed", async ({ page }) => {
 		await open(page, "teal");
-		expect(await page.evaluate(() => [window.ui5GlassTheme.mode, window["sap-ui-config"].theme])).toEqual(["dark", "sap_horizon_dark"]);
 		expect(await html(page, "--glass-accent")).toBe("#2bc3b6");
 		expect(await html(page, "--glass-on-accent")).toBe("#04211e");
-	});
-	test("without boot.js the system setting still applies", async ({ page }) => {
-		await page.route("**/boot.js", (route) => route.fulfill({ body: "", contentType: "text/javascript" }));
-		await page.goto("/test/page.html");
-		await page.evaluate(() => document.documentElement.setAttribute("data-ui5-glass-theme", "blue"));
+		await glass(page, "blue");
 		expect(await html(page, "--glass-accent")).toBe("#1a8cff");
+	});
+	test("an app can still force light with data-ui5-glass-mode", async ({ page }) => {
+		await open(page, "teal");
+		await page.evaluate(() => document.documentElement.setAttribute("data-ui5-glass-mode", "light"));
+		expect(await html(page, "--glass-accent")).toBe("#0e8f86");
 	});
 });
 
 test.describe("high contrast", () => {
 	test.use({ contrast: "more" });
 	test("Horizon as SAP made it: no accent, no ground fields, Lato stays", async ({ page }) => {
-		await open(page, "teal");
-		expect(await page.evaluate(() => [window.ui5GlassTheme.mode, window["sap-ui-config"].theme])).toEqual(["hc", "sap_horizon_hcw"]);
+		await open(page, "teal");   // the system's high contrast, no script: the glass is off
 		expect(await html(page, "--sapBrandColor")).toBe("#0070f2");
 		expect(await css(page, "body", "background-color")).toBe("rgb(245, 246, 247)");
 		expect(await html(page, "--sapFontFamily")).toContain("Lato");

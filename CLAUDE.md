@@ -4,7 +4,10 @@ A glass look on top of SAP Horizon (Apache-2.0). Two parts:
 - the compiled UI5 themes `abnamo_glass` / `abnamo_glass_dark`, which carry the whole look (parameters plus
   `extraCss` in scripts/generate.js), so an app needs no script or extra stylesheet. They ship as a theme
   library in `resources/`, served at the same `/resources/` as UI5: never through a theme root;
-- the CSS layer (`ui5-glass-theme.css`, optional `boot.js`) for UI5 Web Components and pages outside UI5.
+- the UI5 Web Components theme: `resources/UI5/Base/baseLib/<theme>/css_variables.css`, which they load from
+  the theme root `/resources/` (their `data-ui5-config`);
+- the CSS layer (`ui5-glass-theme.css`) for what variables can't say (the ground, the frost) and pages outside
+  UI5. No JavaScript anywhere: system dark and high contrast come from media queries.
 
 ## Rules
 

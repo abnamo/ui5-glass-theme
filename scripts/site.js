@@ -13,7 +13,7 @@ const openui5 = join(dirname(fileURLToPath(import.meta.resolve("@abnamo/openui5/
 if (!existsSync(join(root, "resources/sap"))) throw new Error("resources/ is missing: npm run build:themes first");
 await rm(out, { recursive: true, force: true });
 await cp(openui5, join(out, "resources"), { recursive: true });
-for (const part of ["demo", "resources", "fonts", "ui5-glass-theme.css", "openui5.css", "boot.js", "LICENSE", "NOTICE"]) {
+for (const part of ["demo", "resources", "fonts", "ui5-glass-theme.css", "openui5.css", "LICENSE", "NOTICE"]) {
 	await cp(join(root, part), join(out, part), { recursive: true });
 }
 await writeFile(join(out, "index.html"), `<!DOCTYPE html>

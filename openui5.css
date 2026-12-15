@@ -4,57 +4,79 @@
  * parameters (and a blur on the few large surfaces), scoped to html[data-ui5-glass-theme].
  * Fields keep their opaque Horizon backgrounds; dialogs and popovers get a nearly opaque frost.
  */
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) {
-	--sapPageHeader_Background: var(--glass-surface-strong);
-	--sapPageFooter_Background: var(--glass-surface-strong);
-	--sapObjectHeader_Background: var(--glass-surface-strong);
-	--sapToolbar_Background: transparent;
-	--sapGroup_ContentBackground: var(--glass-surface);
-	--sapGroup_TitleBackground: transparent;
-	--sapList_HeaderBackground: transparent;
-	--sapTile_Background: var(--glass-surface);
-	--sapBaseColor: var(--glass-surface);
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) {
+		--sapPageHeader_Background: var(--glass-surface-strong);
+		--sapPageFooter_Background: var(--glass-surface-strong);
+		--sapObjectHeader_Background: var(--glass-surface-strong);
+		--sapToolbar_Background: transparent;
+		--sapGroup_ContentBackground: var(--glass-surface);
+		--sapGroup_TitleBackground: transparent;
+		--sapList_HeaderBackground: transparent;
+		--sapTile_Background: var(--glass-surface);
+		--sapBaseColor: var(--glass-surface);
+	}
 }
 
 /* OpenUI5 paints the app's own background with a fixed colour, not a parameter */
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapUiGlobalBackgroundColor, .sapMShellGlobalInnerBackground) { background-color: transparent; }
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapUiGlobalBackgroundColor, .sapMShellGlobalInnerBackground) { background-color: transparent; }
+}
 
 /* the frost: page header and footer, panels, tiles */
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMPageHeader, .sapMPageFooter, .sapMPanel, .sapMGT, .sapFCard) {
-	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
-	backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMPageHeader, .sapMPageFooter, .sapMPanel, .sapMGT, .sapFCard) {
+		-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+		backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+	}
 }
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMPanel, .sapMGT, .sapFCard) {
-	border: 1px solid var(--glass-edge);
-	border-radius: var(--glass-radius);
-	box-shadow: inset 0 1px 0 var(--glass-sheen), var(--glass-shadow);
-	overflow: hidden;
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMPanel, .sapMGT, .sapFCard) {
+		border: 1px solid var(--glass-edge);
+		border-radius: var(--glass-radius);
+		box-shadow: inset 0 1px 0 var(--glass-sheen), var(--glass-shadow);
+		overflow: hidden;
+	}
 }
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMPageHeader { box-shadow: 0 1px 0 var(--glass-edge); }
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMPageHeader { box-shadow: 0 1px 0 var(--glass-edge); }
+}
 
 /* dialogs and popovers (the controls' own too, as a Select's list full screen on a phone): Horizon
    paints them with --sapGroup_ContentBackground, translucent here for panels; they get a nearly
    opaque fill of their own under a strong blur, so their text reads over anything */
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog:not(.sapMActionSheetDialog, .sapMBusyDialog-Light), .sapMPopover) {
-	background: var(--glass-overlay);
-	-webkit-backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
-	backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog:not(.sapMActionSheetDialog, .sapMBusyDialog-Light), .sapMPopover) {
+		background: var(--glass-overlay);
+		-webkit-backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
+		backdrop-filter: blur(var(--glass-overlay-blur)) saturate(180%);
+	}
 }
 /* full screen (a phone's select list, stretched dialogs): opaque, as iOS draws its sheets */
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMDialog.sapMDialogStretched:not(.sapMActionSheetDialog, .sapMBusyDialog-Light) { background: var(--glass-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog:not(.sapMActionSheetDialog, .sapMBusyDialog-Light) > .sapMDialogSection, .sapMPopover .sapMPopoverCont, .sapMDialog .sapMPageBgStandard, .sapMPopover .sapMPageBgStandard) { background: transparent; }
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog.sapMActionSheetDialog > .sapMDialogSection, .sapMPopoverArr::after) { background-color: var(--glass-overlay); }
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMDialog.sapMDialogStretched:not(.sapMActionSheetDialog, .sapMBusyDialog-Light) { background: var(--glass-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog:not(.sapMActionSheetDialog, .sapMBusyDialog-Light) > .sapMDialogSection, .sapMPopover .sapMPopoverCont, .sapMDialog .sapMPageBgStandard, .sapMPopover .sapMPageBgStandard) { background: transparent; }
+}
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog.sapMActionSheetDialog > .sapMDialogSection, .sapMPopoverArr::after) { background-color: var(--glass-overlay); }
+}
 /* behind a modal dialog: the page dimmed and slightly blurred (the colour carries the dimming, as
    Horizon's opacity would fade the blur too) */
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapUiBLy {
-	background-color: var(--glass-scrim);
-	opacity: 1;
-	-webkit-backdrop-filter: blur(6px);
-	backdrop-filter: blur(6px);
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapUiBLy {
+		background-color: var(--glass-scrim);
+		opacity: 1;
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+	}
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog, .sapMPopover) { --glass-overlay: var(--glass-surface-strong); }
+	@media not ((prefers-contrast: more) or (forced-colors: active)) {
+		html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) :is(.sapMDialog, .sapMPopover) { --glass-overlay: var(--glass-surface-strong); }
+	}
 }
 
 /* the font: Horizon's compiled CSS writes "72" as a fixed value (not var(--sapFontFamily)) on the
@@ -67,6 +89,8 @@ html[data-ui5-glass-theme] :is(.sapMH1Style, .sapMH2Style, .sapMH3Style, .sapMH4
 }
 
 /* segmented buttons: the focus frame follows the pill, not Horizon's fixed .375rem corners */
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMSegBBtnFocusable .sapMSegBBtnInner::after {
-	border-radius: var(--sapButton_Segment_BorderCornerRadius) !important;   /* Horizon's focus rules carry up to eight classes */
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) .sapMSegBBtnFocusable .sapMSegBBtnInner::after {
+		border-radius: var(--sapButton_Segment_BorderCornerRadius) !important;   /* Horizon's focus rules carry up to eight classes */
+	}
 }

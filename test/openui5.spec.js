@@ -69,7 +69,7 @@ test("UI5 applies the theme without a theming error or a fallback", async ({ pag
 
 test("the theme alone is the whole look: ground, frost and scrollbars, without any other stylesheet or script", async ({ page }) => {
 	await open(page);
-	expect(await page.locator("link[rel=stylesheet]:not([id^='sap-ui-theme-']), script[src*='boot.js']").count()).toBe(0);
+	expect(await page.locator("link[rel=stylesheet]:not([id^='sap-ui-theme-']), script[src*='ui5-glass-theme']").count()).toBe(0);
 	const l = await look(page);
 	expect(l.html).toBe("rgb(245, 251, 250)");   // the ground
 	expect(l.body).toBe("rgba(0, 0, 0, 0)");

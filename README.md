@@ -47,6 +47,16 @@ For blue, the same with `abnamo_glass_blue` and `abnamo_glass_blue_dark`.
 
 Why not a theme root (`data-sap-ui-theme-roots`)? UI5 treats a custom theme with a theme root as one from a theming service and logs "UI5 theming lifecycle requires valid version information when a theming service is active" on every start, before its version information has loaded.
 
+### With UI5 Web Components
+
+UI5 Web Components load a custom theme themselves, in the format UI Theme Designer exports. The package has one per theme in `resources/UI5/Base/baseLib/<theme>/css_variables.css`, with the same parameters as the UI5 themes. Name the theme and its theme root in their configuration:
+
+```html
+<script data-ui5-config type="application/json">{ "theme": "abnamo_glass", "themeRoot": "/resources/" }</script>
+```
+
+or in the URL, `?sap-ui-theme=abnamo_glass_dark@/resources/`. At runtime: `setTheme` from `@ui5/webcomponents-base/dist/config/Theme.js`. A theme root on another origin also needs `<meta name="sap-allowed-theme-origins" content="https://…">`. Parameters can't draw the coloured ground or the frost; for those, add the CSS layer (below).
+
 ### In a launchpad
 
 A launchpad's own resources can't be extended, so there a custom theme comes from the platform's theming service, as SAP intends for custom themes: deploy the package's `resources/` where the launchpad can reach it, for example as a static app, and make the themes available in your platform's theme settings with that URL as the theme root. Each user can then pick light or dark like any SAP theme.
@@ -64,17 +74,18 @@ npm run build:themes   # UI5 Tooling compiles them into resources/
 
 ## For pages outside UI5: the CSS layer
 
-UI5 Web Components and plain web pages can't load a compiled UI5 theme. For them, the package has the same look as CSS variables over Horizon. A UI5 app doesn't need this.
+What parameters can't express (the coloured ground behind the page, the frost on surfaces), and the look on plain web pages, comes as a stylesheet over Horizon. A UI5 app with the compiled theme doesn't need this. No script: the system's dark mode and high contrast apply through media queries.
 
 | File | For |
 |---|---|
 | `ui5-glass-theme.css` | The look as CSS: it sets Horizon's `--sap…` parameters and adds the ground, the glass material (`class="ui5-glass"`) and the scrollbars. On with `<html data-ui5-glass-theme="teal">` (or `"blue"`); without the attribute nothing applies. |
 | `fonts/fonts.css` | Lato |
 | `openui5.css` | Only for a UI5 app that uses the CSS layer instead of the compiled theme |
-| `boot.js` | Optional, for a page on the CSS layer: picks Horizon light, dark or high contrast from the system settings before UI5 starts, and offers a switch (`ui5GlassTheme.set("teal" \| null)`). It stores nothing. Not for the compiled themes: they need no script. |
+
+`class="sapUiNativeScrollbars ui5-content-native-scrollbars"` on `<html>` turns UI5's own scrollbars off, so the glass draws them. To force light or dark regardless of the system, add `data-ui5-glass-mode="light"` or `"dark"`.
 
 ```html
-<html data-ui5-glass-theme="teal">
+<html data-ui5-glass-theme="teal" class="sapUiNativeScrollbars ui5-content-native-scrollbars">
 <head>
   <link rel="stylesheet" href="ui5-glass-theme/fonts/fonts.css">
   <link rel="stylesheet" href="ui5-glass-theme/ui5-glass-theme.css">

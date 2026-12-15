@@ -8,8 +8,10 @@
  *
  * On:      <html data-ui5-glass-theme="blue">   (or "teal"; any other value means blue)
  * Off:     no attribute: plain Horizon, nothing here applies
- * Mode:    data-ui5-glass-mode="light" | "dark" | "hc", set by boot.js from the system settings;
- *          without it the system's dark setting still applies (no JavaScript needed)
+ * Mode:    the system settings (dark, more contrast, forced colours), no JavaScript needed; an app may
+ *          force one with data-ui5-glass-mode="light" | "dark" | "hc"
+ * UI5's own scrollbars off while the glass is on (it draws them): class="sapUiNativeScrollbars
+ *          ui5-content-native-scrollbars" on <html>, UI5's and UI5 Web Components' own switch
  * Your own colours: override the --glass-… tokens for html[data-ui5-glass-theme].
  *
  * High contrast stays Horizon as SAP made it; "reduce transparency" and "reduce motion" in the
@@ -54,7 +56,7 @@ html[data-ui5-glass-theme="teal"] {
 	--glass-ambient-strength: .6;
 	--glass-scrollbar: rgba(10, 60, 56, .28);
 }
-/* dark: the system setting without boot.js, else the mode */
+/* dark: the system setting, unless the app sets data-ui5-glass-mode */
 @media (prefers-color-scheme: dark) {
 	html[data-ui5-glass-theme]:not([data-ui5-glass-mode]) {
 		--glass-accent: #1a8cff;
@@ -153,98 +155,106 @@ html[data-ui5-glass-theme] {
 	--sapButton_Emphasized_FontFamily: var(--glass-font-bold);
 	--sapObjectHeader_Title_FontFamily: var(--glass-font-bold);
 }
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) {
-	--sapBrandColor: var(--glass-accent);
-	--sapHighlightColor: var(--glass-accent);
-	--sapSelectedColor: var(--glass-accent);
-	--sapContent_FocusColor: var(--glass-accent);
-	--sapButton_Emphasized_Background: var(--glass-accent);
-	--sapButton_Emphasized_BorderColor: var(--glass-accent);
-	--sapButton_Emphasized_TextColor: var(--glass-on-accent);
-	--sapButton_Emphasized_Hover_Background: var(--glass-accent-hover);
-	--sapButton_Emphasized_Hover_BorderColor: var(--glass-accent-hover);
-	--sapButton_Emphasized_Hover_TextColor: var(--glass-on-accent);
-	/* Horizon inverts a pressed emphasized button (white, accent text); here it just gets darker */
-	--sapButton_Emphasized_Active_Background: var(--glass-accent-active);
-	--sapButton_Emphasized_Active_BorderColor: var(--glass-accent-active);
-	--sapButton_Emphasized_Active_TextColor: var(--glass-on-accent);
-	/* the accent as text and icons on buttons, links, tabs and selections */
-	--sapButton_TextColor: var(--glass-accent-text);
-	--sapButton_IconColor: var(--glass-accent-text);
-	--sapButton_Hover_TextColor: var(--glass-accent-text);
-	--sapButton_Active_TextColor: var(--glass-accent-text);
-	--sapButton_Lite_TextColor: var(--glass-accent-text);
-	--sapButton_Lite_Hover_TextColor: var(--glass-accent-text);
-	--sapButton_Neutral_TextColor: var(--glass-accent-text);
-	--sapButton_Neutral_Hover_TextColor: var(--glass-accent-text);
-	--sapButton_Neutral_Active_TextColor: var(--glass-accent-text);
-	--sapButton_Neutral_Background: var(--glass-tint);
-	--sapButton_Selected_TextColor: var(--glass-accent-text);
-	--sapButton_Handle_Selected_TextColor: var(--glass-accent-text);
-	--sapContent_Selected_TextColor: var(--glass-accent-text);
-	--sapContent_Selected_ForegroundColor: var(--glass-accent-text);
-	--sapLinkColor: var(--glass-accent-text);
-	--sapLink_Hover_Color: var(--glass-accent-text);
-	--sapLink_Active_Color: var(--glass-accent-text);
-	--sapLink_Visited_Color: var(--glass-accent-text);
-	--sapTab_ForegroundColor: var(--glass-accent-text);
-	--sapTab_IconColor: var(--glass-accent-text);
-	--sapTab_Selected_TextColor: var(--glass-accent-text);
-	--sapShell_Navigation_Selected_TextColor: var(--glass-accent-text);
-	--sapShell_Navigation_Active_TextColor: var(--glass-accent-text);
-	--sapScrollBar_SymbolColor: var(--glass-accent-text);
-	/* … and as lines and fills */
-	--sapButton_Active_BorderColor: var(--glass-accent);
-	--sapButton_Lite_Active_BorderColor: var(--glass-accent);
-	--sapButton_Neutral_Active_BorderColor: var(--glass-accent);
-	/* selected (segmented and toggle buttons): a soft tint, no outline of its own */
-	--sapButton_Selected_Background: var(--glass-tint-strong);
-	--sapButton_Selected_BorderColor: transparent;   /* the fill shows through, in every state */
-	--sapButton_Selected_Hover_Background: color-mix(in srgb, var(--glass-accent) 24%, var(--glass-surface-strong));
-	--sapButton_Selected_Hover_BorderColor: transparent;
-	--sapButton_Track_Selected_Background: var(--glass-accent);
-	--sapButton_Track_Selected_BorderColor: var(--glass-accent);
-	--sapField_Hover_BorderColor: var(--glass-accent);
-	--sapField_Active_BorderColor: var(--glass-accent);
-	--sapList_SelectionBorderColor: var(--glass-accent);
-	--sapList_SelectionBackgroundColor: color-mix(in srgb, var(--glass-accent) 9%, var(--glass-surface-strong));
-	--sapContent_BusyColor: var(--glass-accent);
-	--sapContent_DragAndDropActiveColor: var(--glass-accent);
-	--sapContent_Selected_MeasureIndicatorColor: var(--glass-accent);
-	--sapSlider_Selected_Background: var(--glass-accent);
-	--sapSlider_Selected_BorderColor: var(--glass-accent);
-	--sapSlider_Active_HandleBorderColor: var(--glass-accent);
-	--sapTab_Selected_Background: var(--glass-accent);
-	--sapShell_Navigation_SelectedColor: var(--glass-accent);
-	--sapButton_Lite_Hover_Background: var(--glass-surface);
-	--sapButton_Lite_Active_Background: var(--glass-surface-strong);
-	--sapButton_BorderCornerRadius: 999px;              /* pill buttons */
-	--sapField_BorderCornerRadius: var(--glass-radius-control);
-	--sapElement_BorderCornerRadius: var(--glass-radius-control);
-	--sapTile_BorderCornerRadius: var(--glass-radius);
-	--sapPopover_BorderCornerRadius: var(--glass-radius);
-	--sapBackgroundColor: transparent;
-	--sapShellColor: transparent;
-	--sapShell_Background: transparent;
-	--sapList_Background: transparent;
-	/* scrollbars: a soft thumb on no track, instead of Horizon's grey bar */
-	--sapScrollBar_FaceColor: var(--glass-scrollbar);
-	--sapScrollBar_TrackColor: transparent;
-	--sapScrollBar_BorderColor: transparent;
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) {
+		--sapBrandColor: var(--glass-accent);
+		--sapHighlightColor: var(--glass-accent);
+		--sapSelectedColor: var(--glass-accent);
+		--sapContent_FocusColor: var(--glass-accent);
+		--sapButton_Emphasized_Background: var(--glass-accent);
+		--sapButton_Emphasized_BorderColor: var(--glass-accent);
+		--sapButton_Emphasized_TextColor: var(--glass-on-accent);
+		--sapButton_Emphasized_Hover_Background: var(--glass-accent-hover);
+		--sapButton_Emphasized_Hover_BorderColor: var(--glass-accent-hover);
+		--sapButton_Emphasized_Hover_TextColor: var(--glass-on-accent);
+		/* Horizon inverts a pressed emphasized button (white, accent text); here it just gets darker */
+		--sapButton_Emphasized_Active_Background: var(--glass-accent-active);
+		--sapButton_Emphasized_Active_BorderColor: var(--glass-accent-active);
+		--sapButton_Emphasized_Active_TextColor: var(--glass-on-accent);
+		/* the accent as text and icons on buttons, links, tabs and selections */
+		--sapButton_TextColor: var(--glass-accent-text);
+		--sapButton_IconColor: var(--glass-accent-text);
+		--sapButton_Hover_TextColor: var(--glass-accent-text);
+		--sapButton_Active_TextColor: var(--glass-accent-text);
+		--sapButton_Lite_TextColor: var(--glass-accent-text);
+		--sapButton_Lite_Hover_TextColor: var(--glass-accent-text);
+		--sapButton_Neutral_TextColor: var(--glass-accent-text);
+		--sapButton_Neutral_Hover_TextColor: var(--glass-accent-text);
+		--sapButton_Neutral_Active_TextColor: var(--glass-accent-text);
+		--sapButton_Neutral_Background: var(--glass-tint);
+		--sapButton_Selected_TextColor: var(--glass-accent-text);
+		--sapButton_Handle_Selected_TextColor: var(--glass-accent-text);
+		--sapContent_Selected_TextColor: var(--glass-accent-text);
+		--sapContent_Selected_ForegroundColor: var(--glass-accent-text);
+		--sapLinkColor: var(--glass-accent-text);
+		--sapLink_Hover_Color: var(--glass-accent-text);
+		--sapLink_Active_Color: var(--glass-accent-text);
+		--sapLink_Visited_Color: var(--glass-accent-text);
+		--sapTab_ForegroundColor: var(--glass-accent-text);
+		--sapTab_IconColor: var(--glass-accent-text);
+		--sapTab_Selected_TextColor: var(--glass-accent-text);
+		--sapShell_Navigation_Selected_TextColor: var(--glass-accent-text);
+		--sapShell_Navigation_Active_TextColor: var(--glass-accent-text);
+		--sapScrollBar_SymbolColor: var(--glass-accent-text);
+		/* … and as lines and fills */
+		--sapButton_Active_BorderColor: var(--glass-accent);
+		--sapButton_Lite_Active_BorderColor: var(--glass-accent);
+		--sapButton_Neutral_Active_BorderColor: var(--glass-accent);
+		/* selected (segmented and toggle buttons): a soft tint, no outline of its own */
+		--sapButton_Selected_Background: var(--glass-tint-strong);
+		--sapButton_Selected_BorderColor: transparent;   /* the fill shows through, in every state */
+		--sapButton_Selected_Hover_Background: color-mix(in srgb, var(--glass-accent) 24%, var(--glass-surface-strong));
+		--sapButton_Selected_Hover_BorderColor: transparent;
+		--sapButton_Track_Selected_Background: var(--glass-accent);
+		--sapButton_Track_Selected_BorderColor: var(--glass-accent);
+		--sapField_Hover_BorderColor: var(--glass-accent);
+		--sapField_Active_BorderColor: var(--glass-accent);
+		--sapList_SelectionBorderColor: var(--glass-accent);
+		--sapList_SelectionBackgroundColor: color-mix(in srgb, var(--glass-accent) 9%, var(--glass-surface-strong));
+		--sapContent_BusyColor: var(--glass-accent);
+		--sapContent_DragAndDropActiveColor: var(--glass-accent);
+		--sapContent_Selected_MeasureIndicatorColor: var(--glass-accent);
+		--sapSlider_Selected_Background: var(--glass-accent);
+		--sapSlider_Selected_BorderColor: var(--glass-accent);
+		--sapSlider_Active_HandleBorderColor: var(--glass-accent);
+		--sapTab_Selected_Background: var(--glass-accent);
+		--sapShell_Navigation_SelectedColor: var(--glass-accent);
+		--sapButton_Lite_Hover_Background: var(--glass-surface);
+		--sapButton_Lite_Active_Background: var(--glass-surface-strong);
+		--sapButton_BorderCornerRadius: 999px;              /* pill buttons */
+		--sapField_BorderCornerRadius: var(--glass-radius-control);
+		--sapElement_BorderCornerRadius: var(--glass-radius-control);
+		--sapTile_BorderCornerRadius: var(--glass-radius);
+		--sapPopover_BorderCornerRadius: var(--glass-radius);
+		--sapBackgroundColor: transparent;
+		--sapShellColor: transparent;
+		--sapShell_Background: transparent;
+		--sapList_Background: transparent;
+		/* scrollbars: a soft thumb on no track, instead of Horizon's grey bar */
+		--sapScrollBar_FaceColor: var(--glass-scrollbar);
+		--sapScrollBar_TrackColor: transparent;
+		--sapScrollBar_BorderColor: transparent;
+	}
 }
 
 /* ---------- the ground: soft colour fields the glass picks up ---------- */
 /* On html, not body: the layer below (z-index -1) is painted under body's own background. */
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) { background-color: var(--glass-ground); }
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) body { background: transparent; }
-html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) body::before {
-	content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
-	background:
-		radial-gradient(32vmax 32vmax at 22% 28%, var(--glass-ambient-1), transparent 70%),
-		radial-gradient(30vmax 30vmax at 78% 26%, var(--glass-ambient-2), transparent 70%),
-		radial-gradient(36vmax 36vmax at 62% 74%, var(--glass-ambient-3), transparent 70%);
-	opacity: var(--glass-ambient-strength); filter: blur(64px);
-	animation: ui5-glass-drift 60s ease-in-out infinite alternate;
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) { background-color: var(--glass-ground); }
+}
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) body { background: transparent; }
+}
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+	html[data-ui5-glass-theme]:not([data-ui5-glass-mode="hc"]) body::before {
+		content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+		background:
+			radial-gradient(32vmax 32vmax at 22% 28%, var(--glass-ambient-1), transparent 70%),
+			radial-gradient(30vmax 30vmax at 78% 26%, var(--glass-ambient-2), transparent 70%),
+			radial-gradient(36vmax 36vmax at 62% 74%, var(--glass-ambient-3), transparent 70%);
+		opacity: var(--glass-ambient-strength); filter: blur(64px);
+		animation: ui5-glass-drift 60s ease-in-out infinite alternate;
+	}
 }
 @keyframes ui5-glass-drift {
 	to { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg) scale(1.05); }
@@ -265,8 +275,8 @@ html[data-ui5-glass-theme] .ui5-glass-strong { background: var(--glass-surface-s
 /* ---------- scrollbars ---------- */
 /* The same on every system setting: a thin, soft thumb on no track. Standard properties for
    Chromium and Firefox; ::-webkit-scrollbar for Safari, which otherwise draws its classic bar
-   when "Show scroll bars" is Always. UI5's own scrollbar-color is kept off by boot.js (the
-   sapUiNativeScrollbars classes), so these rules are the only ones. */
+   when "Show scroll bars" is Always. UI5's own scrollbar-color is kept off by the sapUiNativeScrollbars
+   and ui5-content-native-scrollbars classes on <html>, so these rules are the only ones. */
 html[data-ui5-glass-theme], html[data-ui5-glass-theme] * {
 	scrollbar-width: thin;
 	scrollbar-color: var(--glass-scrollbar) transparent;
@@ -287,6 +297,9 @@ html[data-ui5-glass-theme]::-webkit-scrollbar-thumb, html[data-ui5-glass-theme] 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	html[data-ui5-glass-theme] { --glass-surface: rgba(255, 255, 255, .92); --glass-surface-strong: #fff; }
 	html[data-ui5-glass-theme][data-ui5-glass-mode="dark"] { --glass-surface: rgba(28, 36, 46, .95); --glass-surface-strong: #1d232a; }
+	@media (prefers-color-scheme: dark) {
+		html[data-ui5-glass-theme]:not([data-ui5-glass-mode]) { --glass-surface: rgba(28, 36, 46, .95); --glass-surface-strong: #1d232a; }
+	}
 }
 
 /* High contrast: Horizon exactly as SAP made it (only the font stays). */
@@ -295,4 +308,13 @@ html[data-ui5-glass-theme][data-ui5-glass-mode="hc"] {
 	--glass-edge: var(--sapGroup_TitleBorderColor); --glass-sheen: transparent; --glass-shadow: none; --glass-shadow-hover: none;
 	--glass-ground: var(--sapBackgroundColor); --glass-accent: var(--sapButton_Emphasized_Background);
 	--glass-accent-text: var(--sapLinkColor); --glass-on-accent: var(--sapButton_Emphasized_TextColor);
+}
+/* the system's high contrast wins over any data-ui5-glass-mode */
+@media (prefers-contrast: more), (forced-colors: active) {
+	html[data-ui5-glass-theme] {
+		--glass-surface: var(--sapBackgroundColor); --glass-surface-strong: var(--sapBackgroundColor);
+		--glass-edge: var(--sapGroup_TitleBorderColor); --glass-sheen: transparent; --glass-shadow: none; --glass-shadow-hover: none;
+		--glass-ground: var(--sapBackgroundColor); --glass-accent: var(--sapButton_Emphasized_Background);
+		--glass-accent-text: var(--sapLinkColor); --glass-on-accent: var(--sapButton_Emphasized_TextColor);
+	}
 }
