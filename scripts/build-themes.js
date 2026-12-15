@@ -9,7 +9,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/pr
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, relative, sep } from "node:path";
-import { presets, ui5Themes } from "./tokens.js";
+import { tokens, ui5Themes } from "./tokens.js";
 
 const root = join(import.meta.dirname, "..");
 const ui5 = join(dirname(createRequire(join(root, "package.json")).resolve("@ui5/cli/package.json")), "bin/ui5.cjs");
@@ -66,7 +66,7 @@ async function webComponentsThemes() {
 		const parameters = JSON.parse(await readFile(join(out, core, "library-parameters.json"), "utf8"));
 		const variables = Object.entries(parameters)
 			.filter(([name, value]) => /^[A-Za-z_][\w-]*$/.test(name) && typeof value === "string" && !value.includes("url("))
-			.map(([name, value]) => `--${name}:${value};`).join("") + `--glass-overlay:${presets[preset][mode].overlay};--glass-overlay-blur:40px;`;
+			.map(([name, value]) => `--${name}:${value};`).join("") + `--glass-overlay:${tokens(preset, mode).overlay};--glass-overlay-blur:40px;`;
 		const base = posix.join("UI5/Base/baseLib", id);
 		const metadata = encodeURIComponent(JSON.stringify({ Path: `Base.baseLib.${id}.css_variables`,
 			PathPattern: "/%frameworkId%/%libId%/%themeId%/%fileId%.css", Extends: [base_, "baseTheme"], Scopes: [], Engine: { Name: "theming-engine" } }));
