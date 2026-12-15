@@ -31,6 +31,20 @@ test("abnamo_glass: the component takes the glass's parameters, from /resources/
 	expect(s.logged).toEqual([]);
 });
 
+// a popover (and a dialog, a menu's sheet on a phone) on the glass's opaque sheet colour: web components
+// get no blur, so a translucent fill would let the page show through
+const sheet = (page) => page.evaluate(() => new Promise((done) => {
+	const popover = document.querySelector("#sheet");
+	popover.addEventListener("open", () => done(getComputedStyle(popover).backgroundColor), { once: true });
+	popover.open = true;
+}));
+test("a popover is an opaque sheet, light and dark", async ({ page }) => {
+	await open(page);
+	expect(await sheet(page)).toBe("rgb(255, 255, 255)");
+	await open(page, "?sap-ui-theme=abnamo_glass_dark@/resources/");
+	expect(await sheet(page)).toBe("rgb(29, 35, 42)");
+});
+
 test("abnamo_glass_dark from UI5's URL parameter", async ({ page }) => {
 	const s = await open(page, "?sap-ui-theme=abnamo_glass_dark@/resources/");
 	expect(s.theme).toBe("abnamo_glass_dark");

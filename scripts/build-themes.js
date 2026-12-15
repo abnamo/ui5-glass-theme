@@ -9,11 +9,17 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/pr
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, relative, sep } from "node:path";
-import { ui5Themes } from "./tokens.js";
+import { presets, ui5Themes } from "./tokens.js";
 
 const root = join(import.meta.dirname, "..");
 const ui5 = join(dirname(createRequire(join(root, "package.json")).resolve("@ui5/cli/package.json")), "bin/ui5.cjs");
 const out = join(root, "resources");
+// For UI5 Web Components (webComponentsThemes, below). One difference: the surfaces. In UI5 the theme's own CSS frosts them (a blur behind a translucent fill);
+// web components take only parameters, and a translucent fill without the blur lets the page show through
+// (a ui5-menu's sheet on a phone). So for them the surfaces are the glass's opaque sheet colour, as a UI5
+// dialog has it full screen or without backdrop-filter.
+const OPAQUE_SURFACES = ["sapGroup_ContentBackground", "sapTile_Background", "sapPageHeader_Background", "sapPageFooter_Background",
+	"sapObjectHeader_Background"];
 const temp = await mkdtemp(join(tmpdir(), "ui5-glass-theme-"));
 try {
 	const result = spawnSync(process.execPath, [ui5, "build", "--config", join(root, "theme/ui5.yaml"), "--dest", temp, "--clean-dest"],
@@ -58,10 +64,12 @@ async function horizonFonts() {
 // styles they use). Here the parameters are the core theme's own, resolved (library-parameters.json), and Lato;
 // so with the theme root /resources/ (data-ui5-config: "themeRoot") a web component gets the same parameters as
 // the UI5 controls. Parameters with a url() are left out: in a variable it would resolve against the page.
+// The surfaces are opaque for them (OPAQUE_SURFACES, above).
 async function webComponentsThemes() {
-	for (const { id, extends: base_ } of ui5Themes) {
+	for (const { id, extends: base_, preset, mode } of ui5Themes) {
 		const core = posix.join("sap/ui/core/themes", id);
 		const parameters = JSON.parse(await readFile(join(out, core, "library-parameters.json"), "utf8"));
+		for (const name of OPAQUE_SURFACES) parameters[name] = presets[preset][mode].sheet;
 		const variables = Object.entries(parameters)
 			.filter(([name, value]) => /^[A-Za-z_][\w-]*$/.test(name) && typeof value === "string" && !value.includes("url("))
 			.map(([name, value]) => `--${name}:${value};`).join("");
