@@ -10,7 +10,7 @@ async function open(page, query = "") {
 	const theme = await page.evaluate(() => window.themeLoaded);
 	const state = await page.evaluate(() => {
 		const root = getComputedStyle(document.documentElement);
-		const button = document.querySelector("#accept").shadowRoot.querySelector("button") ?? document.querySelector("#accept");
+		const button = document.querySelector("#accept");   // ui5-button paints itself (:host), not its inner button
 		return {
 			css: [...document.querySelectorAll("link[sap-ui-webcomponents-theme]")].map((l) => new URL(l.href).pathname),
 			brand: root.getPropertyValue("--sapBrandColor").trim(),
