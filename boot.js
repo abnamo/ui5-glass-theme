@@ -35,7 +35,11 @@
 
 	// OpenUI5 / SAPUI5 read this when they start (unless the bootstrap tag names a theme itself)
 	var config = window["sap-ui-config"] = window["sap-ui-config"] || {};
-	if (!config.theme) config.theme = theme;
+	// UI5 starts with the standard theme when the glass is a compiled theme with a theme root: UI5 logs an error
+	// when such a theme is applied before its version info (sap-ui-version.json) has loaded. ui5GlassStart (below)
+	// applies the glass once the version info is there.
+	var startup = themeRoot !== null && theme !== horizon ? horizon : theme;
+	if (!config.theme) config.theme = startup;
 	if (themeRoot) {
 		config.themeRoots = config.themeRoots || {};
 		for (var preset in COMPILED) {
@@ -68,4 +72,18 @@
 
 	var api = window.ui5GlassTheme = { mode: mode, theme: theme, get: get, set: set };
 	set(get());
+
+	/**
+	 * The app's on-init function (data-sap-ui-on-init="ui5GlassStart", in place of ComponentSupport): applies the
+	 * glass once UI5's version info has loaded, then runs ComponentSupport as the app would have.
+	 */
+	window.ui5GlassStart = function () {
+		var sap = window.sap;
+		sap.ui.require(["sap/ui/VersionInfo", "sap/ui/core/Theming"], function (VersionInfo, Theming) {
+			VersionInfo.load().then(function () {
+				if (api.theme !== startup) Theming.setTheme(api.theme);
+				sap.ui.require(["sap/ui/core/ComponentSupport"]);
+			});
+		});
+	};
 }());
