@@ -25,6 +25,9 @@
 }
 </script>
 <script type="module">
+	// the components' styles for every SAP theme, which a custom theme extends (here sap_horizon_dark for
+	// abnamo_glass_dark); only sap_horizon is built in
+	import "@ui5/webcomponents/dist/Assets-fetch.js";
 	import "@ui5/webcomponents/dist/Button.js";
 	import { attachThemeLoaded } from "@ui5/webcomponents-base/dist/Theming.js";
 	// for the test: the theme UI5 Web Components applied (module scripts run before the page's load event)

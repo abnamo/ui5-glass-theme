@@ -55,7 +55,7 @@ UI5 Web Components load a custom theme themselves, in the format UI Theme Design
 <script data-ui5-config type="application/json">{ "theme": "abnamo_glass", "themeRoot": "/resources/" }</script>
 ```
 
-or in the URL, `?sap-ui-theme=abnamo_glass_dark@/resources/`. At runtime: `setTheme` from `@ui5/webcomponents-base/dist/config/Theme.js`. A theme root on another origin also needs `<meta name="sap-allowed-theme-origins" content="https://…">`. Parameters can't draw the coloured ground or the frost; for those, add the CSS layer (below).
+or in the URL, `?sap-ui-theme=abnamo_glass_dark@/resources/`. At runtime: `setTheme` from `@ui5/webcomponents-base/dist/config/Theme.js`. The components take their own styles from the SAP theme the glass extends (`sap_horizon`, `sap_horizon_dark`), so import their theme assets as for any theme but `sap_horizon`: `import "@ui5/webcomponents/dist/Assets.js"` (or `Assets-fetch.js` without a bundler). A theme root on another origin also needs `<meta name="sap-allowed-theme-origins" content="https://…">`. Parameters can't draw the coloured ground or the frost; for those, add the CSS layer (below).
 
 ### In a launchpad
 
