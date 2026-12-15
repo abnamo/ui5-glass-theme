@@ -62,7 +62,8 @@
     "@fontsource/lato": "5.3.0",
     "@playwright/test": "1.65.2",
     "@ui5/cli": "4.0.73",
-    "@ui5/project": "4.1.0"
+    "@ui5/project": "4.1.0",
+    "@ui5/webcomponents": "2.29.0"
   },
   "engines": {
     "node": ">=26"

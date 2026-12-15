@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ui5-glass-theme test page: UI5 Web Components</title>
+<!-- UI5 Web Components with the glass as a custom theme, their own documented way: the configuration names the
+	theme and its theme root (the package's resources/, served at /resources/), and they load
+	/resources/UI5/Base/baseLib/<theme>/css_variables.css themselves. No script or stylesheet of the package.
+	Another theme: UI5's URL parameter, ?sap-ui-theme=abnamo_glass_dark@/resources/ -->
+<script data-ui5-config type="application/json">{ "theme": "abnamo_glass", "themeRoot": "/resources/" }</script>
+<script type="importmap">
+{
+	"imports": {
+		"@ui5/webcomponents/": "/node_modules/@ui5/webcomponents/",
+		"@ui5/webcomponents-base": "/node_modules/@ui5/webcomponents-base/dist/index.js",
+		"@ui5/webcomponents-base/jsx-runtime": "/node_modules/@ui5/webcomponents-base/dist/jsx-runtime.js",
+		"@ui5/webcomponents-base/": "/node_modules/@ui5/webcomponents-base/",
+		"@ui5/webcomponents-theming/": "/node_modules/@ui5/webcomponents-theming/",
+		"@ui5/webcomponents-icons/": "/node_modules/@ui5/webcomponents-icons/",
+		"@ui5/webcomponents-localization/": "/node_modules/@ui5/webcomponents-localization/",
+		"lit-html": "/node_modules/lit-html/lit-html.js",
+		"lit-html/": "/node_modules/lit-html/",
+		"@lit-labs/ssr-dom-shim": "/node_modules/@lit-labs/ssr-dom-shim/index.js"
+	}
+}
+</script>
+<script type="module">
+	import "@ui5/webcomponents/dist/Button.js";
+	import { attachThemeLoaded } from "@ui5/webcomponents-base/dist/Theming.js";
+	// for the test: the theme UI5 Web Components applied (module scripts run before the page's load event)
+	window.themeLoaded = new Promise((done) => attachThemeLoaded(done));
+</script>
+</head>
+<body>
+<ui5-button id="accept" design="Emphasized">Accept travel</ui5-button>
+</body>
+</html>

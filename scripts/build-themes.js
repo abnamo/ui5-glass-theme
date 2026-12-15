@@ -5,10 +5,10 @@
 // Per library and theme: library.css, library-RTL.css, library-parameters.json; the core theme also
 // .theming, Lato and SAP's fonts (below). Runs before every `npm pack`/`npm publish` (prepack); resources/ is not committed.
 import { spawnSync } from "node:child_process";
-import { cp, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, sep } from "node:path";
+import { dirname, join, posix, relative, sep } from "node:path";
 import { ui5Themes } from "./tokens.js";
 
 const root = join(import.meta.dirname, "..");
@@ -25,6 +25,7 @@ try {
 		filter: (src) => !/\.less$/.test(src) && !/\/themes\/[^/]+\/fonts\/fonts\.css$/.test(src)
 	});
 	await horizonFonts();
+	await webComponentsThemes();
 } finally {
 	await rm(temp, { recursive: true, force: true });
 }
@@ -48,6 +49,30 @@ async function horizonFonts() {
 		const fixed = css.replace(/\.\.\/sap_horizon(?:_dark)?\/fonts\//g, to)
 			.replace(/\.\.%2Fsap_horizon(?:_dark)?%2Ffonts%2F/g, encodeURIComponent(to));
 		if (fixed !== css) await writeFile(join(out, file), fixed);
+	}
+}
+
+// UI5 Web Components load a custom theme from their theme root, in the layout UI Theme Designer exports:
+// {themeRoot}UI5/Base/baseLib/<theme>/css_variables.css, all of the theme's parameters as CSS variables, with
+// the theme's metadata (.sapThemeMetaData-Base-baseLib: its name, and the SAP theme it extends, whose component
+// styles they use). Here the parameters are the core theme's own, resolved (library-parameters.json), and Lato;
+// so with the theme root /resources/ (data-ui5-config: "themeRoot") a web component gets the same parameters as
+// the UI5 controls. Parameters with a url() are left out: in a variable it would resolve against the page.
+async function webComponentsThemes() {
+	for (const { id, extends: base_ } of ui5Themes) {
+		const core = posix.join("sap/ui/core/themes", id);
+		const parameters = JSON.parse(await readFile(join(out, core, "library-parameters.json"), "utf8"));
+		const variables = Object.entries(parameters)
+			.filter(([name, value]) => /^[A-Za-z_][\w-]*$/.test(name) && typeof value === "string" && !value.includes("url("))
+			.map(([name, value]) => `--${name}:${value};`).join("");
+		const base = posix.join("UI5/Base/baseLib", id);
+		const metadata = encodeURIComponent(JSON.stringify({ Path: `Base.baseLib.${id}.css_variables`,
+			PathPattern: "/%frameworkId%/%libId%/%themeId%/%fileId%.css", Extends: [base_, "baseTheme"], Scopes: [], Engine: { Name: "theming-engine" } }));
+		const fonts = (await readFile(join(root, "theme/src", core, "fonts.less"), "utf8"))
+			.replace(/^\/\/.*$/gm, "")
+			.replace(/url\(([^)]+)\)/g, (_, url) => `url(${posix.relative(base, posix.join(core, url))})`);
+		await mkdir(join(out, base), { recursive: true });
+		await writeFile(join(out, base, "css_variables.css"), `${fonts.trim()}\n.sapThemeMetaData-Base-baseLib{background-image:url('data:text/plain;utf-8,${metadata}')}\n:root{${variables}}\n`);
 	}
 }
 
