@@ -5,3 +5,4 @@ playwright-report/
 docs/shots/
 /resources/
 /site/
+.oven/
