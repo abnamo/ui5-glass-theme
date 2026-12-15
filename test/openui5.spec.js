@@ -54,10 +54,13 @@ test("abnamo_glass: UI5's own theme, its parameters teal, its CSS from the resou
 });
 
 // a library theme without a theme root: UI5 neither asks for a theming service's version information
-// ("UI5 theming lifecycle requires valid version information…") nor falls back to Horizon
-test("UI5 applies the theme without an error or a fallback", async ({ page }) => {
+// ("UI5 theming lifecycle requires valid version information…", sap.ui.core.theming.ThemeManager) nor
+// falls back to Horizon ("Custom theme … could not be loaded … Falling back to its base theme"). Only
+// what concerns the theme: OpenUI5's own unrelated messages (ResizeHandler's unload listener, which
+// Chromium's permissions policy reports as an error) are not this test's subject.
+test("UI5 applies the theme without a theming error or a fallback", async ({ page }) => {
 	const logged = [];
-	page.on("console", (m) => { if (m.type() === "error" || (m.type() === "warning" && /theme/i.test(m.text()))) logged.push(`${m.type()}: ${m.text()}`); });
+	page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && /them(e|ing)/i.test(m.text())) logged.push(`${m.type()}: ${m.text()}`); });
 	page.on("pageerror", (e) => logged.push(`pageerror: ${e.message}`));
 	await open(page);
 	expect((await state(page)).theme).toBe("abnamo_glass");
