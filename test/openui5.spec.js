@@ -251,3 +251,26 @@ test.describe("dark", () => {
 		frosted(await sheet(page, ".sapMDialog"));
 	});
 });
+
+// a ToolPage's side navigation is a pane of its own: its background is the list's (transparent on the glass, where
+// lists sit on a pane), so the theme gives it the panels' frost; without it the page shows through unblurred
+test("the side navigation (sap.tnt) is a frosted pane, light and dark", async ({ page }) => {
+	const side = () => page.evaluate(() => new Promise((done) => sap.ui.require(["sap/tnt/SideNavigation", "sap/tnt/NavigationList",
+		"sap/tnt/NavigationListItem", "sap/ui/core/Theming"], (SideNavigation, NavigationList, NavigationListItem, Theming) => {
+		const nav = new SideNavigation({ item: new NavigationList({ items: [new NavigationListItem({ text: "Feature files" })] }) });
+		nav.addEventDelegate({ onAfterRendering() {
+			const read = () => {
+				Theming.detachApplied(read);
+				const css = getComputedStyle(nav.getDomRef());
+				done({ bg: css.backgroundColor, blur: css.backdropFilter || css.webkitBackdropFilter });
+			};
+			Theming.attachApplied(read);   // also once sap.tnt's CSS is in (the library loads with the control)
+		} });
+		nav.placeAt(document.body);
+	})));
+	await open(page);
+	expect(await side()).toEqual({ bg: "rgba(255, 255, 255, 0.7)", blur: "blur(24px) saturate(1.7)" });
+	await page.emulateMedia({ colorScheme: "dark" });   // the demo follows the system (abnamo_glass_dark)
+	await open(page);
+	expect(await side()).toEqual({ bg: "rgba(28, 36, 46, 0.55)", blur: "blur(24px) saturate(1.7)" });
+});
