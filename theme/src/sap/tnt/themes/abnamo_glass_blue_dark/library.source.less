@@ -6,3 +6,13 @@
 
 @import "../sap_horizon_dark/library.source.less";
 @import "../../../../sap/ui/core/themes/abnamo_glass_blue_dark/parameters.less";
+
+// ---------- the side navigation (a ToolPage's aside): a glass pane of its own ----------
+// Its background is the list's, which the glass makes transparent (lists sit on a pane); the side
+// navigation is the pane, so it gets the frost of the panels, with the glass edge on its side
+html .sapTntSideNavigation {
+	background: var(--glass-surface);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+	backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+	border-right-color: var(--glass-edge);
+}

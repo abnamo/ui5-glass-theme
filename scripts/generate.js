@@ -314,6 +314,17 @@ html.sap-desktop .sapMSegB .sapMSegBBtnFocusable:not(.sapMSegBBtnSel):hover .sap
 	box-shadow: 0 0 0 3px fade(@sapContent_FocusColor, 45%), ${dark ? "0 3px 8px rgba(0, 0, 0, .3)" : "0 3px 8px rgba(0, 0, 0, .12)"} !important;
 }
 `;
+	if (library === "sap.tnt") return `
+// ---------- the side navigation (a ToolPage's aside): a glass pane of its own ----------
+// Its background is the list's, which the glass makes transparent (lists sit on a pane); the side
+// navigation is the pane, so it gets the frost of the panels, with the glass edge on its side
+html .sapTntSideNavigation {
+	background: var(--glass-surface);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+	backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+	border-right-color: var(--glass-edge);
+}
+`;
 	return "";
 }
 
