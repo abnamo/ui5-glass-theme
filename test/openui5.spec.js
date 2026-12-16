@@ -270,6 +270,7 @@ test("the side navigation (sap.tnt) is a frosted pane, light and dark", async ({
 	})));
 	await open(page);
 	expect(await side()).toEqual({ bg: "rgba(255, 255, 255, 0.7)", blur: "blur(24px) saturate(1.7)" });
-	await open(page, "?sap-ui-theme=abnamo_glass_dark");
+	await page.emulateMedia({ colorScheme: "dark" });   // the demo follows the system (abnamo_glass_dark)
+	await open(page);
 	expect(await side()).toEqual({ bg: "rgba(28, 36, 46, 0.55)", blur: "blur(24px) saturate(1.7)" });
 });
