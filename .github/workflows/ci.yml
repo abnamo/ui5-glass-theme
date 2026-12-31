@@ -25,7 +25,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       # compiles the UI5 themes into resources/ (UI5 Tooling, OpenUI5 from npm); the tests load them with OpenUI5
-      - run: npm run coverage # all tests; fails below 98 % of the lines of webcomponents.js, too
+      - run: npm test # all tests; fails below 98 % of the lines of webcomponents.js, too
       # the package holds what it should, and nothing else
       - run: npm pack --dry-run
       - uses: actions/upload-artifact@v7

@@ -37,13 +37,12 @@
   "scripts": {
     "fonts": "node scripts/fonts.js && npm run generate",
     "pretest": "npm run build:themes",
-    "test": "playwright test",
+    "test": "ui5-playwright-gherkin coverage playwright test",
     "demo": "node test/serve.js",
     "generate": "node scripts/generate.js",
     "build:themes": "node scripts/build-themes.js",
     "site": "node scripts/site.js",
-    "prepack": "npm run build:themes",
-    "coverage": "npm run build:themes && ui5-playwright-gherkin coverage playwright test"
+    "prepack": "npm run build:themes"
   },
   "keywords": [
     "ui5",
