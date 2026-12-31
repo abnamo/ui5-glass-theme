@@ -1,6 +1,6 @@
 // UI5 Web Components with the glass as a custom theme (test/webcomponents.html): the theme and its theme root
 // come from their own configuration, and they load the theme's CSS variables from the package's resources/.
-import { test, expect } from "@playwright/test";
+import { expect, test } from "./test.js";
 
 async function open(page, query = "") {
 	const logged = [];

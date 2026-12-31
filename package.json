@@ -1,6 +1,6 @@
 {
   "name": "@abnamo/ui5-glass-theme",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "A glass theme for SAPUI5/OpenUI5 apps and UI5 Web Components: frosted surfaces over a soft coloured ground, on top of SAP Horizon. The UI5 themes abnamo_glass and abnamo_glass_dark, and a CSS layer; light, dark, high contrast, switchable at runtime.",
   "homepage": "https://github.com/abnamo/ui5-glass-theme#readme",
   "repository": {
@@ -35,14 +35,15 @@
     "NOTICE"
   ],
   "scripts": {
-    "fonts": "node scripts/fonts.js",
+    "fonts": "node scripts/fonts.js && npm run generate",
     "pretest": "npm run build:themes",
     "test": "playwright test",
     "demo": "node test/serve.js",
     "generate": "node scripts/generate.js",
     "build:themes": "node scripts/build-themes.js",
     "site": "node scripts/site.js",
-    "prepack": "npm run build:themes"
+    "prepack": "npm run build:themes",
+    "coverage": "npm run build:themes && ui5-playwright-gherkin coverage playwright test"
   },
   "keywords": [
     "ui5",
@@ -59,11 +60,15 @@
   ],
   "devDependencies": {
     "@abnamo/openui5": "1.154.0",
-    "@fontsource/lato": "5.3.0",
-    "@playwright/test": "1.65.2",
-    "@ui5/cli": "4.0.73",
+    "@fontsource/lato": "6.0.2",
+    "@playwright/test": "1.66.1",
+    "@ui5/cli": "4.1.0",
     "@ui5/project": "4.1.0",
-    "@ui5/webcomponents": "2.29.0"
+    "@ui5/webcomponents": "2.29.0",
+    "magic-string": "^1.5.4",
+    "monocart-coverage-reports": "3.3.3",
+    "playwright-bdd": "10.0.0",
+    "ui5-playwright-gherkin": "^0.3.17"
   },
   "engines": {
     "node": ">=26"
@@ -77,6 +82,14 @@
   "peerDependenciesMeta": {
     "@ui5/webcomponents-base": {
       "optional": true
+    }
+  },
+  "coverage": {
+    "code": [
+      "webcomponents.js"
+    ],
+    "served": {
+      "/": "."
     }
   }
 }

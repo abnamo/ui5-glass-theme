@@ -7,6 +7,7 @@ const ui5 = (page, fn) => page.evaluate(fn);
 async function open(page, query = "") {
 	await page.goto(`/demo/${query}`);
 	await page.getByText("Recent travels").waitFor({ timeout: 60_000 });
+	await page.evaluate(() => document.fonts.ready);   // UI5 sizes a segmented button by its text, again once the font is there
 }
 // once UI5 has applied the theme (Theming's "applied" event, which fires at once when it already is)
 const state = (page) => ui5(page, () => new Promise((done) => sap.ui.require(["sap/ui/core/Theming", "sap/ui/core/theming/Parameters"], (Theming, Parameters) => {
